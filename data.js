@@ -293,7 +293,7 @@ const SITE = {
   /* ---------- 소식 ----------
      date 는 "연도.월.일" 형식. link 를 넣으면 제목을 눌러 기사로 이동합니다. image 는 오른쪽 작은 사진. */
   news: [
-    { date: "2026.04.20", title: "[언론] 충청투데이 「세계 상위 0.1% 석학이 가르친다, UST가 키운 국가대표 과학자」", text: "UST를 대표하는 우수 연구진으로 연구실의 차세대전지 연구성과가 소개되었습니다.", link: "", image: "images/news/2026-ust-press-b.jpg" },
+    { date: "2026.04.20", title: "[언론] 충청투데이 「세계 상위 0.1% 석학이 가르친다, UST가 키운 국가대표 과학자」", text: "UST를 대표하는 우수 연구진으로 연구실의 차세대전지 연구성과가 소개되었습니다.", link: "https://v.daum.net/v/20260420184804323", image: "images/news/2026-ust-press-b.jpg" },
     { date: "2025.04.21", title: "[수상] 박준우 박사, 과학·ICT의 날 대통령 표창", text: "과학기술·ICT 발전과 국가연구개발사업 성과에 기여한 공로로 대통령 표창을 받았습니다.", link: "https://www.keri.re.kr/kor/contents/open-02-02.do?schM=view&page=1&viewCount=10&id=10197", image: "images/news/2025-award.jpg" },
     { date: "2025.01.20", title: "[연구성과] UAM 핵심 ‘리튬황전지’ 최대 난제 극복", text: "산소 작용기를 결합한 단일벽 탄소나노튜브로 리튬폴리설파이드 용출을 억제하고 1,000 mAh급 파우치형 유연 전지를 만들었습니다. Advanced Science 게재.", link: "https://www.keri.re.kr/kor/contents/open-02-02.do?schM=view&page=1&viewCount=10&id=10070", image: "images/news/2025-lis-pouch.jpg" },
     { date: "2024.03.18", title: "[연구성과] 전고체전지용 고체전해질, 공정은 줄이고 품질은 2배로", text: "분쇄 과정이 필요 없는 황화물계 고체전해질 습식 합성 공정을 개발했습니다. 이온 전도도 4.98 mS/cm. Energy Storage Materials 게재.", link: "https://www.keri.re.kr/kor/contents/open-02-02.do?schM=view&page=1&viewCount=10&id=9606", image: "images/news/2024-solid-electrolyte.jpg" },
