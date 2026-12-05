@@ -71,7 +71,7 @@ const SITE = {
       en: "All-Solid-State Batteries",
       text: "전해질을 불에 타지 않는 고체로 바꿔 화재·폭발 위험을 낮춘 황화물계 전고체전지를 연구합니다. 저압에서 구동하는 셀 설계부터 복합 양극, 전극과 전해질 사이의 계면 제어, 건식 전극 공정까지 다룹니다.",
       topics: ["저압 구동 전고체전지 설계", "복합 양극 설계 및 계면 코팅", "실리콘계·리튬 금속 음극", "건식 전극 공정"],
-      image: "",
+      image: "images/research/solid-state.jpg",
     },
     {
       icon: "sulfur",
@@ -79,7 +79,7 @@ const SITE = {
       en: "Lithium–Sulfur Batteries",
       text: "값싸고 풍부한 황을 양극으로 쓰는 리튬황전지는 이론 에너지 밀도가 리튬이온전지의 8배 이상입니다. 수명을 떨어뜨리는 리튬폴리설파이드 용출을 억제하고, 가볍고 유연한 고에너지밀도 파우치 셀을 만듭니다. 400 Wh/kg급 유연 전지(2022)와 1,000 mAh급 파우치형 시제품(2025)을 발표했습니다.",
       topics: ["고용량 황 양극 및 탄소 호스트", "리튬폴리설파이드 용출 억제", "전해질 설계", "유연 · 대면적 파우치 셀"],
-      image: "",
+      image: "images/research/lithium-sulfur.jpg",
     },
     {
       icon: "flask",
@@ -87,7 +87,7 @@ const SITE = {
       en: "Sulfide Solid Electrolytes",
       text: "황화물계 고체전해질을 싸게, 많이 만드는 습식 합성 공정을 개발합니다. 핵 생성 속도를 제어해 분쇄 공정 없이 미세한 입자를 얻었고, 이온 전도도를 기존 건식 공정의 약 2배인 4.98 mS/cm까지 높였습니다. 저가 대량 합성 기술은 기업에 이전되었습니다.",
       topics: ["습식(용액) 합성 및 입도 제어", "저가 원료 기반 대량 합성", "아지로다이트계 전해질", "산화물계 고체전해질 저온 소결"],
-      image: "",
+      image: "images/research/solid-electrolyte.jpg",
     },
     {
       icon: "hybrid",
@@ -95,7 +95,7 @@ const SITE = {
       en: "All-Solid-State Li–S Batteries",
       text: "리튬황전지의 높은 에너지 밀도와 전고체전지의 안전성을 하나로 합친 차세대 전지입니다. 액체 전해질 대신 황화물계 고체전해질을 써서 리튬폴리설파이드 용출 문제를 근본적으로 줄이고, 황 양극과 고체전해질이 잘 맞닿는 복합 양극과 건식 전극 공정을 개발합니다.",
       topics: ["리튬황 전고체전지용 복합 양극 제작", "건식 양극 제조 기술", "황 · SPAN · Li2S 양극 설계", "황 양극과 고체전해질 계면 제어"],
-      image: "",
+      image: "images/research/solid-state-li-s.jpg",
     },
   ],
 
@@ -301,14 +301,30 @@ const SITE = {
     { date: "2022.04.11", title: "[연구성과] 차세대 리튬황배터리 난제 풀고 상용화 앞당겨", text: "활성탄과 인(P)으로 리튬폴리설파이드를 이중으로 잡아내 400 Wh/kg급 유연 리튬황배터리를 구현했습니다. Small 표지논문 선정.", link: "https://www.keri.re.kr/kor/contents/open-02-02.do?schM=view&page=1&viewCount=10&id=8644", image: "images/news/2022-lis-flexible.jpg" },
   ],
 
-  /* ---------- 사진첩 ---------- */
+  /* ---------- 사진첩 (게시물) ----------
+     블로그 글처럼 게시물 하나에 제목 · 날짜 · 글 · 사진 여러 장을 넣습니다.
+     새 게시물은 아래 목록 맨 위에 복사해서 붙여 넣으세요. (날짜 순서로 자동 정렬됩니다)
+       date   : "2026.11.24"  (게시물 날짜, 목록 정렬 기준)
+       title  : 제목 — 예) "11월 24일 – 26일, 일본 요코하마 제67회 전지토론회"
+       place  : 장소 (없으면 빼도 됩니다)
+       text   : 본문. 빈 줄(\n\n)을 넣으면 문단이 나뉩니다.
+       photos : 사진 목록. "경로" 만 써도 되고, { src: "경로", caption: "사진 설명" } 처럼 설명을 붙여도 됩니다.
+                첫 번째 사진이 목록과 첫 화면의 대표 사진이 됩니다.
+     사진 파일은 images/gallery/ 폴더에 넣으세요. */
   gallery: [
-    { image: "", caption: "[학회 이름, 연도]" },
-    { image: "", caption: "[연구실 단체 사진]" },
-    { image: "", caption: "[실험실 · 장비]" },
-    { image: "", caption: "[수상 · 행사]" },
-    { image: "", caption: "[워크숍 · MT]" },
-    { image: "", caption: "[학회 이름, 연도]" },
+    {
+      date: "2026.11.24",
+      title: "11월 24일 – 26일, 일본 요코하마 제67회 전지토론회",
+      place: "PACIFICO Yokohama North, 일본 요코하마",
+      text: "일본 요코하마 PACIFICO에서 열린 제67회 전지토론회(The 67th Battery Symposium in Japan)에 참가했습니다. 일본 최대 규모의 이차전지 학회로, 리튬황전지와 전고체전지를 비롯한 차세대 전지의 소재 · 전극 공정 · 전해질 연구 동향을 살펴볼 수 있었습니다.\n\n황 변성 고분자 양극, 불소화 용매 기반 경량 전해액, Li2S 양극 코팅, 리튬 금속 음극 해석 등 리튬황전지 관련 발표를 중심으로 들었고, 기업 전시 부스에서는 전극 타발 · 파우치 셀 제조 장비와 Operando 분석 기술도 둘러보았습니다.\n\n마지막 날에는 요코하마국립대학교, 도쿄대학교, 교토대학교 연구진과 만나 한 · 일 국제공동연구와 초경량 리튬황전지용 전해액 설계에 대해 이야기를 나누었습니다.",
+      photos: [
+        { src: "images/gallery/2026-battery-symposium-group.jpg", caption: "학회장에서 함께한 연구진" },
+        { src: "images/gallery/2026-battery-symposium-entrance.jpg", caption: "제67회 전지토론회, PACIFICO Yokohama" },
+        { src: "images/gallery/2026-battery-symposium-booth1.jpg", caption: "기업 전시 부스 — 전극 타발 · 파우치 셀 제조 장비" },
+        { src: "images/gallery/2026-battery-symposium-booth2.jpg", caption: "기업 전시 부스 — 전지 소재 분석 장비" },
+        { src: "images/gallery/2026-battery-symposium-meeting.jpg", caption: "한 · 일 리튬황전지 연구자 교류" },
+      ],
+    },
   ],
 
   /* ---------- 신입생 모집 (Contact Us 페이지) ---------- */

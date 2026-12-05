@@ -210,6 +210,15 @@
   $("lightbox").onclick = (e) => { if (e.target.tagName !== "IMG") closeLb(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
 
+  /* 사진첩 게시물: 최신 날짜부터 정렬하고, 주소에 쓸 id(예: 20261124)를 붙입니다 */
+  const photoOf = (p) => (typeof p === "string" ? { src: p, caption: "" } : p || {});
+  const posts = (SITE.gallery || []).filter((g) => g && g.title)
+    .map((g, i) => ({ ...g, _i: i, photos: (g.photos || []).map(photoOf) }))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a._i - b._i);
+  const seen = {};
+  posts.forEach((g) => { const k = String(g.date).replace(/\D/g, "") || "post"; seen[k] = (seen[k] || 0) + 1; g.id = seen[k] > 1 ? `${k}-${seen[k]}` : k; });
+  const postUrl = (g) => `gallery.html?post=${encodeURIComponent(g.id)}`;
+
   /* 자동으로 넘어가는 슬라이드 (배너, 사진첩 공용) */
   function slider(slideEls, dotEls, hoverEl, ms) {
     let cur = 0, timer = null;
@@ -360,13 +369,13 @@
 
   /* 첫 페이지의 사진 슬라이드 */
   if ($("gallerySlides")) {
-    const items = SITE.gallery.slice(0, 5);
-    $("gallerySlides").innerHTML = items.map((g, i) => `
-      <figure class="gallery-slide" data-i="${i}">${img(g.image, g.caption, "", "사진 자리")}
-        <figcaption><b>${esc(g.caption)}</b><span>${esc(g.date || "")}</span></figcaption></figure>`).join("");
-    $("galleryDots").innerHTML = dots(items.length);
+    const items = posts.slice(0, 5);   // 최신 게시물 5개의 대표 사진
+    $("gallerySlides").innerHTML = items.length ? items.map((g) => `
+      <a class="gallery-slide" href="${postUrl(g)}">${img((g.photos[0] || {}).src, g.title, "", "사진 자리")}
+        <figcaption><b>${esc(g.title)}</b><span>${esc(g.date || "")}</span></figcaption></a>`).join("")
+      : `<a class="gallery-slide" href="gallery.html">${img("", "", "", "사진 자리")}</a>`;
+    $("galleryDots").innerHTML = dots(Math.max(items.length, 1));
     slider([...$("gallerySlides").children], [...$("galleryDots").children], $("gallery"), 4500);
-    $("gallerySlides").onclick = (e) => { const f = e.target.closest(".gallery-slide"); if (f) openLb(items[f.dataset.i]); };
   }
 
   /* 첫 페이지의 대표 논문 카드 */
@@ -505,10 +514,60 @@
   }
 
   /* ================= Gallery 페이지 ================= */
-  if ($("galleryGrid")) {
-    $("galleryGrid").innerHTML = SITE.gallery.map((g, i) => `
-      <figure class="gallery-item" data-i="${i}">${img(g.image, g.caption, "", "사진 자리")}<figcaption>${esc(g.caption)}</figcaption></figure>`).join("");
-    $("galleryGrid").onclick = (e) => { const f = e.target.closest(".gallery-item"); if (f) openLb(SITE.gallery[f.dataset.i]); };
+  /* ================= Gallery 페이지: 게시물 목록 / 게시물 하나 ================= */
+  if ($("galleryBoard")) {
+    const box = $("galleryBoard");
+    const want = new URLSearchParams(location.search).get("post");
+    const post = want && posts.find((g) => g.id === want);
+    const paras = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+      .map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+
+    if (post) {
+      const k = posts.indexOf(post), newer = posts[k - 1], older = posts[k + 1];
+      document.title = `${post.title} | Gallery | KERI SNSL`;
+      box.innerHTML = `
+        <article class="post">
+          <a class="post-back" href="gallery.html">&larr; 목록으로</a>
+          <header class="post-head">
+            <p class="post-meta"><span>${esc(post.date)}</span>${post.place ? `<span>${esc(post.place)}</span>` : ""}</p>
+            <h2>${esc(post.title)}</h2>
+          </header>
+          <div class="post-body">${paras(post.text)}</div>
+          <div class="post-photos">${post.photos.map((p, i) => `
+            <figure data-i="${i}">${img(p.src, p.caption || post.title, "", "사진 자리")}${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}
+          </div>
+          <nav class="post-nav">
+            ${newer ? `<a href="${postUrl(newer)}"><small>다음 글</small>${esc(newer.title)}</a>` : "<span></span>"}
+            ${older ? `<a class="older" href="${postUrl(older)}"><small>이전 글</small>${esc(older.title)}</a>` : "<span></span>"}
+          </nav>
+        </article>`;
+      box.querySelector(".post-photos").onclick = (e) => {
+        const f = e.target.closest("figure"); if (!f) return;
+        const p = post.photos[f.dataset.i]; openLb({ image: p.src, caption: p.caption || "" });
+      };
+    } else {
+      const PER = 6;   // 한 페이지에 보여 줄 게시물 수
+      const pages = Math.max(1, Math.ceil(posts.length / PER));
+      const cur = Math.min(pages, Math.max(1, parseInt(new URLSearchParams(location.search).get("page"), 10) || 1));
+      const pageUrl = (n) => (n === 1 ? "gallery.html" : `gallery.html?page=${n}`);
+      const pager = `
+        <nav class="pager" aria-label="페이지">
+          ${cur > 1 ? `<a href="${pageUrl(cur - 1)}" aria-label="이전 페이지">&lsaquo;</a>` : `<span class="off">&lsaquo;</span>`}
+          ${Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === cur
+            ? `<b aria-current="page">${n}</b>` : `<a href="${pageUrl(n)}">${n}</a>`).join("")}
+          ${cur < pages ? `<a href="${pageUrl(cur + 1)}" aria-label="다음 페이지">&rsaquo;</a>` : `<span class="off">&rsaquo;</span>`}
+        </nav>`;
+      box.innerHTML = !posts.length ? `<p class="post-empty">아직 게시물이 없습니다.</p>`
+        : `<div class="post-grid">${posts.slice((cur - 1) * PER, cur * PER).map((g) => `
+          <a class="post-card" href="${postUrl(g)}">
+            <div class="post-thumb">${img((g.photos[0] || {}).src, g.title, "", "사진 자리")}${g.photos.length > 1 ? `<span class="post-count">사진 ${g.photos.length}</span>` : ""}</div>
+            <div class="post-info">
+              <span class="post-date">${esc(g.date)}</span>
+              <h3>${esc(g.title)}</h3>
+              <p>${esc(String(g.text || "").replace(/\s+/g, " "))}</p>
+            </div>
+          </a>`).join("")}</div>${pager}`;
+    }
   }
 
   /* ================= Contact 페이지 ================= */
