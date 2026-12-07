@@ -482,7 +482,7 @@
       const glow = alpha * (0.42 + 0.2 * spin);
       const list = [   // [이름, 왼쪽 x, 너비, 위 y 계산(높이 h 를 받아서), 둥실거림 크기]
         ["uam", mob ? W * 0.08 : bx0 - bw * 1.08, mob ? W * 0.36 : bw * 1.1, (h) => (mob ? top - bw * 0.1 - h : top - h - bw * 0.14), 6],
-        ["drone", mob ? W * 0.62 : bx1 - bw * 0.27, mob ? W * 0.28 : bw * 0.56, (h) => (mob ? top - bw * 0.1 - h : top - h - bw * 0.28), 5],
+        ["drone", mob ? W * 0.56 : bx1 - bw * 0.27, mob ? W * 0.38 : bw * 0.56, (h) => (mob ? top - bw * 0.26 - h : top - h - bw * 0.28), 5],   // 모바일: 버튼 오른쪽 위로 크게
       ];
       ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
       for (const [k, x, w, yOf, bob] of list) {
