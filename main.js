@@ -149,7 +149,7 @@
             <span class="brand-name">SNSL</span>
           </a>
           <p class="footer-name">Sulfur and Solid Laboratory</p>
-          <p>한국전기연구원 이차전지연구단 차세대전지연구센터<br>전고체전지 · 리튬황전지 연구실</p>
+          <p>한국전기연구원 이차전지연구단 차세대전지연구센터<br>박준우 박사 연구실 (SNSL) · 전고체전지 · 리튬황전지</p>
           <div class="footer-orgs">
             <img src="images/keri-logo.png" alt="KERI 한국전기연구원" onerror="this.remove()">
             <img class="ust" src="images/ust-mark.png" alt="UST 과학기술연합대학원대학교" onerror="this.outerHTML='<span>UST</span>'">
@@ -209,6 +209,17 @@
   const closeLb = () => ($("lightbox").hidden = true);
   $("lightbox").onclick = (e) => { if (e.target.tagName !== "IMG") closeLb(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+
+  /* 논문 저자: 교신저자(corr) 뒤에 *, 공동 1저자(cofirst) 뒤에 †, 박준우 박사 이름은 굵게, 연구실 학생(data.js labAuthors)은 밑줄 */
+  const PI_NAME = /^(Jun[\s\-‐‑]?Woo Park|Junwoo Park|J\.?\s?-?\s?W\.?\s?Park|박준우)$/i;
+  const nameKey = (n) => String(n).toLowerCase().replace(/[^a-z]/g, "");   // "Dong-Hee Kim" = "Donghee Kim"
+  const LAB_AUTHORS = new Set((SITE.labAuthors || []).map(nameKey));
+  const authorsHtml = (p) => String(p.authors || "").split(/\s*,\s*/).filter(Boolean).map((a, i) => {
+    const n = i + 1, mark = ((p.cofirst || []).includes(n) ? "†" : "") + ((p.corr || []).includes(n) ? "*" : "");
+    const name = PI_NAME.test(a) ? `<b class="pi-name">${esc(a)}</b>`
+      : LAB_AUTHORS.has(nameKey(a)) ? `<u class="lab-name">${esc(a)}</u>` : esc(a);
+    return name + (mark ? `<sup class="au-mark">${mark}</sup>` : "");
+  }).join(", ");
 
   /* 사진첩 게시물: 최신 날짜부터 정렬하고, 주소에 쓸 id(예: 20261124)를 붙입니다 */
   const photoOf = (p) => (typeof p === "string" ? { src: p, caption: "" } : p || {});
@@ -387,7 +398,7 @@
       <a class="hl-card" ${p.link ? `href="${esc(p.link)}" target="_blank" rel="noopener"` : `href="publications.html"`}>
         <span class="year">${esc(p.year)}</span>
         <h3>${esc(p.title)}</h3>
-        <p><em>${esc(p.venue)}</em>, ${esc(p.authors)}</p>
+        <p><em>${esc(p.venue)}</em>, ${authorsHtml(p)}</p>
         <span class="hl-view"></span><span class="hl-view-text">VIEW</span>
       </a>`).join("");
     const step = () => ($("hlTrack").firstElementChild ? $("hlTrack").firstElementChild.offsetWidth + 26 : 300);
@@ -474,7 +485,7 @@
 
   /* ================= Publications 페이지 ================= */
   if ($("pubList")) {
-    const TYPES = { all: "전체", paper: "논문", patent: "특허", conference: "학회발표" };
+    const TYPES = { all: "전체", paper: "논문", patent: "특허" };
     let pubType = "all";
     $("pubTabs").innerHTML = Object.keys(TYPES).map((k) => {
       const n = k === "all" ? pubs.length : pubs.filter((p) => p.type === k).length;
@@ -497,7 +508,7 @@
           : `<span class="pub-title">${esc(p.title)}</span>`;
         html += `<div class="pub ${p.highlight ? "highlight" : ""}">
           <span class="badge ${esc(p.type)}">${TYPES[p.type] || ""}</span>
-          <div>${title}${p.authors ? `<div class="pub-meta">${esc(p.authors)}</div>` : ""}<div class="pub-meta venue">${esc(p.venue)}</div></div>
+          <div>${title}${p.authors ? `<div class="pub-meta">${authorsHtml(p)}</div>` : ""}<div class="pub-meta venue">${esc(p.venue)}</div></div>
         </div>`;
       });
       $("pubList").innerHTML = html;
@@ -513,7 +524,6 @@
     renderPubs();
   }
 
-  /* ================= Gallery 페이지 ================= */
   /* ================= Gallery 페이지: 게시물 목록 / 게시물 하나 ================= */
   if ($("galleryBoard")) {
     const box = $("galleryBoard");

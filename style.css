@@ -695,3 +695,9 @@ a.gallery-slide { display: block; color: inherit; }
   .post-nav { grid-template-columns: 1fr; }
   .post-nav a.older { text-align: left; }
 }
+
+/* 논문 저자 표시: 박준우 박사 굵게, 교신저자 *, 공동 1저자 † */
+.pi-name { font-weight: 700; color: var(--ink); }
+.au-mark { margin-left: 1px; font-weight: 700; color: var(--blue); font-size: .75em; }
+.pub-legend { margin: -6px 0 14px; color: var(--muted); font-size: .85rem; text-align: right; }
+.lab-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; color: var(--ink); }

@@ -44,23 +44,38 @@ const SITE = {
       image: "",
       link: "publications.html", linkText: "실적 보기",
     },
-    {
-      tag: "학회",
-      title: "[학회 이름] 참가",
-      text: "[날짜 · 장소 / 발표 또는 수상 내용]",
-      image: "",                       // 학회 단체 사진
-      link: "gallery.html", linkText: "사진 더 보기",
-    },
+  ],
+
+  /* ---------- 논문 저자 밑줄 (연구실 학생 · 졸업생) ----------
+     Publications 목록에서 아래 영어 이름과 같은 저자에 밑줄이 그어집니다.
+     하이픈 · 띄어쓰기 · 대소문자는 달라도 같은 이름으로 봅니다. (예: "Dong-Hee Kim" = "Donghee Kim")
+     새 학생이 들어오면 논문에 쓰는 영어 이름을 한 줄 추가하세요. */
+  labAuthors: [
+    "Junyoung Heo",                 // 허준영
+    "Dong-Hee Kim",                 // 김동희
+    "Suhyeon Lim",                  // 임수현
+    "Hawon Gu",                     // 구하원
+    "Juhyeon Kim",                  // 김주현
+    "Joohyun Kim",                  // 김주현 (논문 표기)
+    "Jinhyeok Heo",                 // 허진혁
+    "Geunmi Kim",                   // 김근미
+    "Junghwan Sung",                // 성정환 (졸업)
+    "Yung-Soo Jo",                  // 조영수 (졸업)
+    "Jeong-Won Hong",               // 홍정원 (졸업)
+    "Seong-Chan Jo",                // 조성찬 (졸업)
+    "Minju Kim",                    // 김민주 (졸업)
+    "Ik-Hyeon Choi",                // 최익현 (졸업)
+    "Jaeyeong Park",                // 박재영 (졸업)
   ],
 
   /* ---------- 숫자로 보는 연구실 ---------- */
   stats: [
-    { number: "88", label: "SCI(E) 논문" },
-    { number: "36", label: "등록 특허" },
-    { number: "4,229", label: "논문 인용" },
-    { number: "30", label: "H-index" },
+    { number: "89", label: "SCI(E) 논문" },
+    { number: "40", label: "등록 특허" },
+    { number: "4,316", label: "논문 인용" },
+    { number: "31", label: "H-index" },
   ],
-  statsNote: "박준우 박사 학술지표 · 2026년 11월 기준",
+  statsNote: "박준우 박사 학술지표 (Google Scholar) · 2026년 12월 기준",
 
   /* ---------- 연구 분야 ----------
      icon 은 "solid"(적층), "sulfur"(황 고리), "hybrid"(황+적층), "flask"(소재), "chart"(분석) 중에서 고릅니다. */
@@ -268,26 +283,52 @@ const SITE = {
     { name: "성정환", degrees: [{ degree: "석사 졸업", period: "2018.03~2020.02" }, { degree: "박사 졸업", period: "2021.03~2025.02" }], topic: "", company: "SK On", logo: "images/logos/sk-on.png", job: "", photo: "images/people/seong-jeonghwan.jpg" },
   ],
 
-  /* ---------- 특허 · 학회발표 ----------
+  /* ---------- 특허 (국내 등록특허: KIPRIS 발명자 박준우 · 출원인 한국전기연구원 검색, 2026.12 기준) ----------
      논문은 publications.js 에 있습니다.
-     type 은 "patent"(특허), "conference"(학회발표), "paper"(논문) 중 하나. */
+     type 은 "patent"(특허) 또는 "paper"(논문). */
   publications: [
-    { type: "patent", year: 2023, title: "배터리의 냉각을 통한 엔트로피 측정 방법 및 이를 이용한 배터리 온도 변화 계산 방법", authors: "", venue: "국내 특허 · 2023-07-17", link: "" },
-    { type: "patent", year: 2023, title: "고체전해질의 제조방법, 이로부터 제조되는 고체전해질 및 이를 포함하는 전고체 전지", authors: "", venue: "국내 특허 · 2023-06-07", link: "" },
-    { type: "patent", year: 2023, title: "이중층 고체전해질을 포함하는 전고체전지 및 그 제조방법", authors: "", venue: "국내 특허 · 2023-03-31", link: "" },
-    { type: "patent", year: 2022, title: "리튬을 함유하는 중간막이 코팅된 고체 전해질 분리막 및 이를 이용한 전고체 이차 전지", authors: "", venue: "국내 특허 · 2022-08-05", link: "" },
-    { type: "patent", year: 2022, title: "황화물계 고체전해질 분말을 포함하는 복합체 제조방법, 이를 이용한 고체전해질층, 전극복합체층 제조방법 및 이를 포함하는 전고체전지", authors: "", venue: "국내 특허 · 2022-05-11", link: "" },
-    { type: "patent", year: 2022, title: "황 담지 탄소나노튜브 전극의 제조 방법, 이로부터 제조되는 황 담지 탄소나노튜브 전극 및 이를 포함하는 리튬-황 전지", authors: "", venue: "국내 특허 · 2022-05-06", link: "" },
-    { type: "patent", year: 2022, title: "고체 리튬 전지용 황계 고체전해질 및 고체전해질의 상압 합성법", authors: "", venue: "국내 특허 · 2022-04-28", link: "" },
-    { type: "patent", year: 2022, title: "고체 고분자 전해질 및 이를 포함하는 리튬 이차전지", authors: "", venue: "국내 특허 · 2022-02-15", link: "" },
+    { type: "patent", year: 2022, title: "전고체 전지용 황화물계 고체전해질, 이를 포함하는 전고체 전지, 및 그 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2022-0163930 (2022-11-30)", link: "" },
+    { type: "patent", year: 2022, title: "리튬 수지상 성장을 억제하는 금속간화합물 이중층을 포함한 전고체전지용 합금 음극, 그 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2022-0149925 (2022-11-10)", link: "" },
+    { type: "patent", year: 2022, title: "리튬-황 전지 분리막용 결정질 금속산화층-폴리머 복합체 제조방법 및 이에 따라 제조된 리튬-황 전지 분리막용 결정질 금속산화층-폴리머 복합체", authors: "", venue: "국내 등록특허 · 출원 10-2022-0143385 (2022-11-01)", link: "" },
+    { type: "patent", year: 2022, title: "혼합전도성 아지로다이트계 고체 전해질의 제조방법, 이에 의해 제조되는 아지로다이트계 고체 전해질, 이를 포함하는 활물질-고체 전해질 복합 분말 및 전고체 전지", authors: "", venue: "국내 등록특허 · 출원 10-2022-0005626 (2022-01-14)", link: "" },
+    { type: "patent", year: 2021, title: "고체전해질의 제조방법, 이로부터 제조되는 고체전해질 및 이를 포함하는 전고체전지", authors: "", venue: "국내 등록특허 · 출원 10-2021-0056907 (2021-04-30)", link: "" },
+    { type: "patent", year: 2020, title: "황 담지 탄소나노튜브 전극의 제조 방법, 이로부터 제조되는 황 담지 탄소나노튜브 전극 및 이를 포함하는 리튬-황 전지", authors: "", venue: "국내 등록특허 · 출원 10-2020-0154056 (2020-11-17)", link: "" },
+    { type: "patent", year: 2020, title: "플렉시블 리튬-황 전지 집전체용 금속나노와이어-탄소나노튜브 복합체", authors: "", venue: "국내 등록특허 · 출원 10-2020-0152257 (2020-11-13)", link: "" },
+    { type: "patent", year: 2020, title: "리튬 이차전지용 LPSCl 고체전해질의 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2020-0139740 (2020-10-26)", link: "" },
+    { type: "patent", year: 2020, title: "리튬이차전지용 음극 구조체, 이의 제조방법 및 이를 이용한 리튬이차전지", authors: "", venue: "국내 등록특허 · 출원 10-2020-0138555 (2020-10-23)", link: "" },
+    { type: "patent", year: 2020, title: "양극 활물질 복합체의 제조방법, 이로부터 제조되는 양극 활물질 복합체 및 이를 포함하는 양극 및 전고체 리튬 이차전지", authors: "", venue: "국내 등록특허 · 출원 10-2020-0128992 (2020-10-06)", link: "" },
+    { type: "patent", year: 2020, title: "황화물계 고체전해질의 제조방법 및 이로부터 제조되는 황화물계 고체전해질", authors: "", venue: "국내 등록특허 · 출원 10-2020-0085856 (2020-07-13)", link: "" },
+    { type: "patent", year: 2020, title: "리튬 이차전지용 고체 전해질의 제조 방법", authors: "", venue: "국내 등록특허 · 출원 10-2020-0073802 (2020-06-17)", link: "" },
+    { type: "patent", year: 2020, title: "리튬-황 전지용 플렉시블 전극 및 이의 제조 방법", authors: "", venue: "국내 등록특허 · 출원 10-2020-0036200 (2020-03-25)", link: "" },
+    { type: "patent", year: 2019, title: "리튬-황 이차전지용 전극의 제조 방법 및 이를 통해 제조된 전극", authors: "", venue: "국내 등록특허 · 출원 10-2019-0144289 (2019-11-12)", link: "" },
+    { type: "patent", year: 2019, title: "그래핀 쉘을 포함하는 코어-쉘 구조체, 및 그 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2019-0143438 (2019-11-11)", link: "" },
+    { type: "patent", year: 2019, title: "리튬-황 전지용 전극 및 그 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2019-0141417 (2019-11-07)", link: "" },
+    { type: "patent", year: 2019, title: "2차 전지용 3차원 전극 구조체 및 이의 제조 방법", authors: "", venue: "국내 등록특허 · 출원 10-2019-0135321 (2019-10-29)", link: "" },
+    { type: "patent", year: 2019, title: "전지의 단락에 대한 전압/전류/온도 변화 계산 방법", authors: "", venue: "국내 등록특허 · 출원 10-2019-0129659 (2019-10-18)", link: "" },
+    { type: "patent", year: 2018, title: "배터리의 냉각을 통한 엔트로피 측정 방법 및 이를 이용한 배터리 온도 변화 계산 방법", authors: "", venue: "국내 등록특허 · 출원 10-2018-0138419 (2018-11-12)", link: "" },
+    { type: "patent", year: 2018, title: "리튬금속 이차전지용 다공성 음극 구조체, 이의 제조방법 및 이를 포함하는 리튬금속 이차전지", authors: "", venue: "국내 등록특허 · 출원 10-2018-0135815 (2018-11-07)", link: "" },
+    { type: "patent", year: 2018, title: "전고체전지의 전극, 이의 제조 방법, 및 이를 포함하는 전고체전지", authors: "", venue: "국내 등록특허 · 출원 10-2018-0133643 (2018-11-02)", link: "" },
+    { type: "patent", year: 2018, title: "강화인자를 이용한 고체전해질 멤브레인의 제조방법 및 이로부터 제조된 고체전해질 멤브레인, 이를 포함하는 전고체전지", authors: "", venue: "국내 등록특허 · 출원 10-2018-0133920 (2018-11-02)", link: "" },
+    { type: "patent", year: 2018, title: "보호막을 갖는 리튬 전극 및 그의 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2018-0133702 (2018-11-02)", link: "" },
+    { type: "patent", year: 2018, title: "비정질 카본 분말로부터 유래하는 리튬 이차전지용 중공 카본 도전재 및 그 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2018-0131453 (2018-10-31)", link: "" },
+    { type: "patent", year: 2017, title: "황화물계 고체전해질을 포함하는 고체전해질층 및 양극복합체층의 제조방법 및 이를 포함하는 전고체전지", authors: "", venue: "국내 등록특허 · 출원 10-2017-0145393 (2017-11-02)", link: "" },
+    { type: "patent", year: 2017, title: "리튬을 함유하는 중간막이 코팅된 고체 전해질 분리막 및 이를 이용한 전고체 이차 전지", authors: "", venue: "국내 등록특허 · 출원 10-2017-0145547 (2017-11-02)", link: "" },
+    { type: "patent", year: 2017, title: "황화물계 고체전해질 분말을 포함하는 복합체 제조방법, 이를 이용한 고체전해질층, 전극복합체층 제조방법 및 이를 포함하는 전고체전지", authors: "", venue: "국내 등록특허 · 출원 10-2017-0047411 (2017-04-12)", link: "" },
+    { type: "patent", year: 2016, title: "다중 측정 가능한 배터리 가속 속도 열량계", authors: "", venue: "국내 등록특허 · 출원 10-2016-0164406 (2016-12-05)", link: "" },
+    { type: "patent", year: 2016, title: "황화물계 고체전해질을 포함하는 고체전해질층 및 전극복합체층의 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2016-0155407 (2016-11-22)", link: "" },
+    { type: "patent", year: 2016, title: "리튬 이차 전지용 복합 고분자 멤브레인 및 그 제조 방법", authors: "", venue: "국내 등록특허 · 출원 10-2016-0147944 (2016-11-08)", link: "" },
+    { type: "patent", year: 2016, title: "이중층 고체전해질을 포함하는 전고체전지 및 그 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2016-0141888 (2016-10-28)", link: "" },
+    { type: "patent", year: 2015, title: "고체 고분자 전해질 및 이를 포함하는 리튬 이차전지", authors: "", venue: "국내 등록특허 · 출원 10-2015-0164128 (2015-11-23)", link: "" },
+    { type: "patent", year: 2015, title: "고체 리튬 전지용 황계 고체전해질 및 고체전해질의 상압 합성법", authors: "", venue: "국내 등록특허 · 출원 10-2015-0159897 (2015-11-13)", link: "" },
+    { type: "patent", year: 2015, title: "전고체 전지 및 이의 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2015-0105670 (2015-07-27)", link: "" },
+    { type: "patent", year: 2015, title: "통전에 의한 탄소재 전극 표면 개질방법, 표면개질된 탄소재 전극 및 표면개질된 탄소재 전극을 포함한 전기화학 커패시터", authors: "", venue: "국내 등록특허 · 출원 10-2015-0013972 (2015-01-29)", link: "" },
+    { type: "patent", year: 2014, title: "온도 특성 개선을 위한 전해액, 전해액의 제조방법 및 이를 포함하는 에너지 저장 디바이스", authors: "", venue: "국내 등록특허 · 출원 10-2014-0119287 (2014-09-05)", link: "" },
+    { type: "patent", year: 2014, title: "탄소재 수직 표면처리 장치", authors: "", venue: "국내 등록특허 · 출원 10-2014-0116385 (2014-09-02)", link: "" },
+    { type: "patent", year: 2014, title: "고체 전해질 및 습윤된 이온성 액체를 구비하는 이차전지", authors: "", venue: "국내 등록특허 · 출원 10-2014-0095600 (2014-07-28)", link: "" },
+    { type: "patent", year: 2014, title: "단일 전극 일체형 이온 겔 전해질의 제조방법", authors: "", venue: "국내 등록특허 · 출원 10-2014-0035569 (2014-03-26)", link: "" },
     { type: "patent", year: 2024, title: "Method for preparing solid electrolyte, solid electrolyte prepared thereby, and all-solid-state battery comprising same", authors: "", venue: "US Patent Application 18/272,597", link: "" },
     { type: "patent", year: 2016, title: "Alkali metal-sulfur-based secondary battery", authors: "", venue: "US Patent 9,406,975", link: "" },
 
-    { type: "conference", year: 2019, title: "The Effects of Vaporized Solid Electrolyte Solution for All-Solid-State Batteries", authors: "J.-W. Park, M.-J. Kim, B. G. Kim, Y.-C. Ha, Y.-J. Lee, S.-M. Lee", venue: "ECS Meeting Abstracts (ECEE 2019)", link: "" },
-    { type: "conference", year: 2018, title: "The Effect of Solvated Ionic Liquids for All-Solid-State Lithium Batteries", authors: "J.-W. Park, M.-J. Kim, B. G. Kim, Y.-C. Ha, S.-M. Lee", venue: "ECS Meeting Abstracts (AiMES 2018)", link: "" },
-    { type: "conference", year: 2016, title: "Enhancement of Ionic Conductivity of Composite Membranes for All-Solid-State Lithium Secondary Batteries", authors: "J.-W. Park, J.-Y. Park, J.-H. Choi, S.-M. Lee, C.-H. Doh", venue: "ECS Meeting Abstracts (IMLB 2016)", link: "" },
-    { type: "conference", year: 2012, title: "Compatibility of Room Temperature Ionic Liquid Electrolytes with Sulfur Cathode for Lithium Secondary Batteries", authors: "J.-W. Park, N. Tachikawa, K. Ueno, K. Dokko, M. Watanabe", venue: "ECS Meeting Abstracts (222nd ECS Meeting)", link: "" },
-    { type: "conference", year: 2010, title: "Mass Transport Property and Limiting Current Density in Ionic Liquid Electrolyte for Lithium Ion Battery", authors: "J.-W. Park, K. Yoshida, N. Tachikawa, K. Dokko, M. Watanabe", venue: "ECS Meeting Abstracts", link: "" },
   ],
 
   /* ---------- 소식 ----------
@@ -318,7 +359,6 @@ const SITE = {
       place: "PACIFICO Yokohama North, 일본 요코하마",
       text: "일본 요코하마 PACIFICO에서 열린 제67회 전지토론회(The 67th Battery Symposium in Japan)에 참가했습니다. 일본 최대 규모의 이차전지 학회로, 리튬황전지와 전고체전지를 비롯한 차세대 전지의 소재 · 전극 공정 · 전해질 연구 동향을 살펴볼 수 있었습니다.\n\n황 변성 고분자 양극, 불소화 용매 기반 경량 전해액, Li2S 양극 코팅, 리튬 금속 음극 해석 등 리튬황전지 관련 발표를 중심으로 들었고, 기업 전시 부스에서는 전극 타발 · 파우치 셀 제조 장비와 Operando 분석 기술도 둘러보았습니다.\n\n마지막 날에는 요코하마국립대학교, 도쿄대학교, 교토대학교 연구진과 만나 한 · 일 국제공동연구와 초경량 리튬황전지용 전해액 설계에 대해 이야기를 나누었습니다.",
       photos: [
-        { src: "images/gallery/2026-battery-symposium-group.jpg", caption: "학회장에서 함께한 연구진" },
         { src: "images/gallery/2026-battery-symposium-entrance.jpg", caption: "제67회 전지토론회, PACIFICO Yokohama" },
         { src: "images/gallery/2026-battery-symposium-booth1.jpg", caption: "기업 전시 부스 — 전극 타발 · 파우치 셀 제조 장비" },
         { src: "images/gallery/2026-battery-symposium-booth2.jpg", caption: "기업 전시 부스 — 전지 소재 분석 장비" },
