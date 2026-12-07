@@ -265,7 +265,7 @@
       <path d="M68 62 38 122h22l-8 44 32-62H62z" fill="rgba(127,233,255,.25)"/></svg>`;
     const boldCaps = (t) => /[가-힣]/.test(t) ? `<b>${esc(t)}</b>` : esc(t).replace(/[A-Z]/g, "<b>$&</b>");   // 영문 제목은 대문자만 굵게, 한글 제목은 전체 굵게
     $("heroSlides").innerHTML = SITE.hero.map((s, i) => `
-      <div class="hero-slide ${s.image ? "" : "empty"}">
+      <div class="hero-slide ${s.image ? "" : "empty"} ${s.cells ? "has-cells" : ""}">
         <div class="hero-bg" ${s.image ? `style="background-image:url('${esc(s.image)}')"` : ""}></div>
         ${s.image ? "" : BATTERY}
         <div class="hero-body">
@@ -278,14 +278,17 @@
     $("heroDots").innerHTML = dots(SITE.hero.length);
     const hero = slider([...$("heroSlides").children], [...$("heroDots").children], $("hero"), 6000);
     $("heroPrev").onclick = hero.prev; $("heroNext").onclick = hero.next;
-    heroAnimation($("heroFx"), $("hero"));
+    if (SITE.hero.length < 2) document.querySelector(".hero-ctrl").hidden = true;   // 슬라이드 1장이면 화살표·점 숨김
+    heroAnimation($("heroFx"), $("hero"), $("heroSlides").querySelector(".has-cells"));
   }
 
   /* ---------- 배너 애니메이션 ----------
      천천히 떠다니는 점들이 가까워지면 선으로 이어지고(결정 격자),
      그 사이를 밝은 입자가 왼쪽에서 오른쪽으로 흘러갑니다(리튬 이온, 노란 것은 황).
-     사진이 들어간 슬라이드에서는 사진에 가려 보이지 않습니다. */
-  function heroAnimation(cv, host) {
+     첫 슬라이드(cells: true)에서는 격자 대신 꼬리 달린 작은 원소 입자가 옆으로 흘러가고,
+     배터리 5칸에 마우스를 대면 필라멘트 전구처럼 지지직 깜빡이다 번쩍 켜지고,
+     마우스가 떠나면 서서히 꺼집니다(바닥 반사도 함께). 5칸이 모두 켜지면 배터리가 번쩍이고 배터리 앞에 파란 KERI 네온이 들어옵니다. */
+  function heroAnimation(cv, host, cellSlide) {
     if (!cv || !cv.getContext) return;
     const ctx = cv.getContext("2d");
     let W = 0, H = 0, nodes = [], ions = [], raf = 0, running = false;
@@ -295,9 +298,249 @@
       x: anywhere ? rnd(0, W) : -20, y: rnd(H * 0.08, H * 0.92), v: rnd(0.5, 1.5), r: rnd(1.4, 2.6),
       sulfur: Math.random() < 0.22, phase: rnd(0, 6.28), amp: rnd(4, 14),
     });
+    /* 배터리 5칸 위치: images/hero-battery.jpg (2688×1520 원본 기준 픽셀) */
+    const IMG = { w: 2688, h: 1520 }, FLOOR = 1062;   // FLOOR: 그림 속 바닥(배터리 아래 반사 시작) 높이
+    const CELLS = [[1345, 773, 1487, 972], [1522, 729, 1664, 973], [1699, 690, 1840, 972], [1876, 652, 2018, 974], [2054, 618, 2205, 973]]
+      .map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1, state: "off", t0: 0, dur: 0, inten: 0, burst: 0, touched: -1e9 }));
+    let bolts = [], sparks = [], flash = 0, allLit = false, mix = 0, motes = [];
+    /* 5칸이 다 켜지면 파란 KERI 네온이 지지직 들어옴 (images/keri-neon.png 모양). 배터리 앞에 크게 */
+    const neon = { img: new Image(), tint: null, state: "off", t0: 0, level: 0 };
+    neon.img.onload = () => {   // 흰 로고를 파란색으로 칠한 사본을 미리 만들어 둠
+      const c = document.createElement("canvas"); c.width = neon.img.width; c.height = neon.img.height;
+      const x = c.getContext("2d"); x.drawImage(neon.img, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#8fc8ff"; x.fillRect(0, 0, c.width, c.height);
+      neon.tint = c;
+    };
+    if (cellSlide) neon.img.src = "images/keri-neon.png";
+    function drawNeon(now) {
+      if (allLit && neon.state === "off") { neon.state = "flicker"; neon.t0 = now; }
+      if (!allLit && neon.state !== "off") neon.state = "fade";
+      if (neon.state === "flicker") {
+        const p = (now - neon.t0) / 900;
+        neon.level = Math.random() < 0.25 + p * 0.5 ? rnd(0.3, 0.8) : rnd(0, 0.08);
+        if (p >= 1) neon.state = "on";
+      } else if (neon.state === "on") neon.level = 0.9 + Math.sin(now / 90) * 0.03 + (Math.random() < 0.01 ? -0.4 : 0);
+      else if (neon.state === "fade") { neon.level -= 0.008; if (neon.level <= 0) { neon.level = 0; neon.state = "off"; } }
+      if (neon.level <= 0.01 || !neon.tint) return;
+      const ratio = neon.tint.height / neon.tint.width;
+      const a = cellRect(CELLS[0]), b = cellRect(CELLS[CELLS.length - 1]);   // 배터리 5칸 앞에 크게
+      const w = Math.min(W * 0.86, (b.x + b.w - a.x) * 1.15), h = w * ratio;
+      const x = (a.x + b.x + b.w) / 2 - w / 2, y = (Math.min(a.y, b.y) + a.y + a.h) / 2 - h / 2;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.5 * neon.level; ctx.shadowColor = "rgba(40,120,255,1)"; ctx.shadowBlur = 40; ctx.drawImage(neon.tint, x, y, w, h);   // 넓은 파란 번짐
+      ctx.globalAlpha = 0.45 * neon.level; ctx.shadowBlur = 8; ctx.drawImage(neon.tint, x, y, w, h);                                              // 네온 유리관
+      ctx.restore();
+    }
+
+    const bgEl = cellSlide && cellSlide.querySelector(".hero-bg");
+    let box = null;   // 그림 칸(.hero-bg)의 위치·크기와 background-position 값 (resize 때 다시 잼)
+    const measure = () => {
+      if (!bgEl) return;
+      const hr = host.getBoundingClientRect(), br = bgEl.getBoundingClientRect(), st = getComputedStyle(bgEl);
+      const pct = (v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5);
+      box = { x: br.left - hr.left, y: br.top - hr.top, w: br.width, h: br.height, px: pct(st.backgroundPositionX), py: pct(st.backgroundPositionY) };
+    };
+    const toScreen = (x, y) => {   // 그림이 background-size: cover 로 깔리므로 같은 계산으로 화면 좌표를 구함
+      if (!box) measure();
+      const b = box || { x: 0, y: 0, w: W, h: H, px: 0.5, py: 0.5 };
+      const s = Math.max(b.w / IMG.w, b.h / IMG.h);
+      return { x: b.x + (b.w - IMG.w * s) * b.px + x * s, y: b.y + (b.h - IMG.h * s) * b.py + y * s, s };
+    };
+    const cellRect = (c) => { const a = toScreen(c.x0, c.y0), b = toScreen(c.x1, c.y1); return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y, s: a.s }; };
+    const inCell = (r) => mouse.x > r.x - 8 && mouse.x < r.x + r.w + 8 && mouse.y > r.y - 10 && mouse.y < r.y + r.h + 10;
+    const touch = (c, now) => {
+      c.touched = now;
+      if (c.state === "off") { c.state = "flicker"; c.t0 = now; c.dur = rnd(650, 1050); }   // 꺼져 있으면 지지직부터
+      else if (c.state === "fade") c.state = "on";                                       // 꺼지는 중이면 다시 켜짐
+    };
+    const zigzag = (x1, y1, x2, y2, jag) => {   // 번개 한 줄 (꺾인 선)
+      const pts = [[x1, y1]], n = 6 + Math.floor(Math.random() * 5);
+      for (let k = 1; k < n; k++) { const f = k / n; pts.push([x1 + (x2 - x1) * f + rnd(-jag, jag), y1 + (y2 - y1) * f + rnd(-jag, jag)]); }
+      pts.push([x2, y2]); return pts;
+    };
+    const zap = (r, strong) => {   // 칸 안팎으로 번개 + 불꽃
+      const n = strong ? 4 : 1, k0 = Math.max(r.s * 2, 0.6);
+      for (let k = 0; k < n; k++) {
+        const y = r.y + r.h * rnd(0.1, 0.9), x = Math.random() < 0.5 ? r.x : r.x + r.w, ang = rnd(-Math.PI, Math.PI), len = rnd(20, strong ? 80 : 40) * k0;
+        bolts.push({ pts: zigzag(x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len, 6), life: 1, decay: rnd(0.12, 0.22) });
+      }
+      if (!strong && Math.random() < 0.6) bolts.push({ pts: zigzag(r.x + r.w * rnd(0.2, 0.8), r.y + r.h, r.x + r.w * rnd(0.2, 0.8), r.y + r.h * rnd(0.2, 0.6), 5), life: 1, decay: 0.25 });   // 칸 속 필라멘트 같은 불꽃
+      for (let k = 0; k < (strong ? 16 : 4); k++) sparks.push({ x: rnd(r.x, r.x + r.w), y: rnd(r.y, r.y + r.h), vx: rnd(-2, 2), vy: rnd(-2.6, 0.4), life: 1 });
+    };
+    /* 칸 하나의 밝기 변화: 꺼짐 → 지지직(켜질랑 말랑) → 번쩍! → 켜짐 → 마우스가 떠나면 서서히 꺼짐 */
+    function drawCells(t, on) {
+      const now = performance.now();
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      let lit = 0;
+      for (const c of CELLS) {
+        const r = cellRect(c);
+        if (on && inCell(r)) touch(c, now);
+        if (!on && c.state !== "off") c.state = "fade";
+        if (c.state === "flicker") {
+          const p = (now - c.t0) / c.dur;   // 0→1 로 갈수록 켜지는 순간이 잦아짐
+          c.inten = Math.random() < 0.18 + p * 0.5 ? rnd(0.2, 0.55 + p * 0.25) : rnd(0, 0.06);
+          if (Math.random() < 0.22) zap(r, false);
+          if (p >= 1) { c.state = "on"; c.burst = 1; zap(r, true); }
+        } else if (c.state === "on") {
+          c.inten = 0.85 + Math.sin(t / 140 + c.x0) * 0.025;   // 켜진 채로 아주 살짝 떨림
+          if (now - c.touched > 2600) c.state = "fade";
+        } else if (c.state === "fade") {
+          c.inten -= 0.0045;
+          if (c.inten < 0.12 && Math.random() < 0.08) c.inten *= 0.4;   // 꺼지기 직전 깜빡
+          if (c.inten <= 0.01) { c.inten = 0; c.state = "off"; }
+        }
+        if (c.state === "on") lit++;
+        const a = Math.min(1, c.inten + c.burst * 0.55);
+        if (a > 0.005) {
+          const rad = Math.min(9, r.w * 0.11);
+          const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+          g.addColorStop(0, `rgba(130,230,245,${0.8 * a})`); g.addColorStop(1, `rgba(30,140,195,${0.7 * a})`);
+          ctx.shadowColor = `rgba(70,215,245,${0.9 * a})`; ctx.shadowBlur = 28 * a;
+          ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, rad); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = `rgba(220,250,255,${0.22 * a})`; ctx.fillRect(r.x + 6, r.y + 6, r.w - 12, 2);   // 윗면 반사
+          const fy = toScreen(0, FLOOR).y, rh = r.h * 0.9;   // 바닥에 비치는 빛 (아래로 갈수록 흐려지고 살짝 일렁임)
+          const rg2 = ctx.createLinearGradient(0, fy, 0, fy + rh);
+          rg2.addColorStop(0, `rgba(90,210,240,${0.42 * a})`); rg2.addColorStop(1, "rgba(90,210,240,0)");
+          ctx.fillStyle = rg2;
+          for (let k = 0; k < rh; k += 6) { const wob = Math.sin(t / 260 + k / 9 + c.x0) * 2.5; ctx.fillRect(r.x + 4 + wob, fy + k, r.w - 8, 4); }
+          if (c.burst > 0) { ctx.fillStyle = `rgba(235,255,255,${0.4 * c.burst})`; ctx.beginPath(); ctx.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, rad); ctx.fill(); }
+        }
+        c.burst = Math.max(0, c.burst - 0.06);
+      }
+      if (on && lit === CELLS.length && !allLit) { allLit = true; flash = 1; CELLS.forEach((c) => zap(cellRect(c), true)); }
+      if (lit < CELLS.length) allLit = false;
+      if (flash > 0) {   // 5칸이 모두 켜지면 배터리 전체가 한 번 번쩍
+        const a = cellRect(CELLS[0]), b = cellRect(CELLS[CELLS.length - 1]), cx = (a.x + b.x + b.w) / 2, cy = (a.y + b.y + b.h) / 2;
+        const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, (b.x + b.w - a.x) * 0.9);
+        rg.addColorStop(0, `rgba(140,230,250,${0.32 * flash})`); rg.addColorStop(1, "rgba(140,230,250,0)");
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); flash -= 0.025;
+      }
+      ctx.lineJoin = "round";
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        ctx.shadowColor = "rgba(90,220,255,1)"; ctx.shadowBlur = 10;
+        for (const [lw, col] of [[3, `rgba(70,200,240,${0.45 * b.life})`], [1.1, `rgba(230,250,255,${0.9 * b.life})`]]) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+          b.pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+        }
+        b.pts = b.pts.map(([x, y], k) => (k && k < b.pts.length - 1 ? [x + rnd(-1.5, 1.5), y + rnd(-1.5, 1.5)] : [x, y]));   // 떨림
+        b.life -= b.decay; if (b.life <= 0) bolts.splice(i, 1);
+      }
+      ctx.shadowBlur = 0;
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life -= 0.04;
+        ctx.fillStyle = `rgba(200,245,255,${p.life * 0.9})`; ctx.beginPath(); ctx.arc(p.x, p.y, 1.3, 0, 6.283); ctx.fill();
+        if (p.life <= 0) sparks.splice(i, 1);
+      }
+      ctx.restore();
+      drawNeon(now);   // 칸 위에 그려야 배터리 앞에 보임
+    }
+    /* 배터리 주변에 은은하게 떠 있는 홀로그램 UAM(왼쪽 위)·드론(오른쪽 위).
+       images/hero-uam.png, hero-drone.png (배경 투명, 프로펠러 날개는 지워 두고 코드로 그림).
+       위치·크기는 배터리 크기 기준 비율. 5칸이 다 켜지면 프로펠러가 돌기 시작함 */
+    const VEH = ["uam", "drone"].reduce((o, k) => { const im = new Image(); if (cellSlide) im.src = `images/hero-${k}.png`; o[k] = im; return o; }, {});
+    const ROTORS = {   // 그림(가로 720px) 기준 프로펠러 중심과 날개 반지름 [x, y, 가로 반지름, 세로 반지름]
+      uam: [[97, 44, 90, 11], [590, 38, 126, 12], [386, 22, 68, 9]],
+      drone: [[176, 32, 132, 24], [554, 40, 140, 26], [103, 141, 100, 22], [576, 155, 126, 24]],
+    }, rotorAng = [0.4, 1.9, 2.7, 0.9, 2.2, 1.3, 3.0];
+    let spin = 0;
+    function drawRotors(list, glow, t) {
+      list.forEach(([x, y, rx, ry], i) => {
+        const base = rotorAng[i % rotorAng.length] + spin * t / 22 * (i % 2 ? -1 : 1);   // 서로 반대 방향으로 돎
+        if (spin > 0.05) {   // 빨리 돌면 흐린 원판
+          ctx.globalAlpha = glow * spin * 0.35; ctx.fillStyle = "rgba(120,215,255,.5)";
+          ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.283); ctx.fill();
+        }
+        const ghosts = spin > 0.3 ? 3 : 1;   // 돌 때는 잔상 날개 여러 장
+        for (let g = 0; g < ghosts; g++) {
+          const th = base - g * 0.35, cx = Math.cos(th) * rx, cy = Math.sin(th) * ry;
+          ctx.globalAlpha = glow * (1 - spin * 0.55) * (1 - g * 0.3);
+          ctx.strokeStyle = "rgba(110,205,255,1)"; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x - cx, y - cy); ctx.lineTo(x + cx, y + cy); ctx.stroke();
+          ctx.strokeStyle = "rgba(220,248,255,1)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - cx, y - cy); ctx.lineTo(x + cx, y + cy); ctx.stroke();
+        }
+      });
+    }
+    function drawVehicles(t, alpha) {
+      const b = cellRect(CELLS[CELLS.length - 1]), bx0 = cellRect(CELLS[0]).x;
+      const bx1 = b.x + b.w, top = b.y, bw = bx1 - bx0;
+      const mob = W < 700;
+      spin += ((allLit ? 1 : 0) - spin) * (allLit ? 0.012 : 0.008);   // 서서히 돌기 시작 / 서서히 멈춤
+      const glow = alpha * (0.42 + 0.2 * spin);
+      const list = [   // [이름, 왼쪽 x, 너비, 위 y 계산(높이 h 를 받아서), 둥실거림 크기]
+        ["uam", mob ? W * 0.08 : bx0 - bw * 1.08, mob ? W * 0.36 : bw * 1.1, (h) => (mob ? top - bw * 0.1 - h : top - h - bw * 0.14), 6],
+        ["drone", mob ? W * 0.62 : bx1 - bw * 0.27, mob ? W * 0.28 : bw * 0.56, (h) => (mob ? top - bw * 0.1 - h : top - h - bw * 0.28), 5],
+      ];
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+      for (const [k, x, w, yOf, bob] of list) {
+        const im = VEH[k]; if (!im.complete || !im.naturalWidth) continue;
+        const h = w * im.naturalHeight / im.naturalWidth, y = yOf(h) + Math.sin(t / 1400 + x) * bob * (1 + spin);
+        const gl = glow * (0.92 + 0.08 * Math.sin(t / 500 + x));   // 홀로그램처럼 아주 살짝 일렁임
+        ctx.save(); ctx.translate(Math.max(4, Math.min(W - w - 4, x)), y); ctx.scale(w / im.naturalWidth, w / im.naturalWidth);
+        ctx.globalAlpha = gl; ctx.drawImage(im, 0, 0);
+        drawRotors(ROTORS[k], gl, t);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    /* 왼쪽에서 오른쪽으로 꼬리를 달고 흘러가는 작은 원소 입자 (가끔 크고 흐린 빛망울) */
+    const newMote = (anywhere) => {
+      const big = Math.random() < 0.08, pick = Math.random();
+      return { x: anywhere ? rnd(0, W) : -30, y: rnd(H * 0.05, H * 0.95), r: big ? rnd(4, 9) : rnd(0.7, 2.1), big,
+        v: big ? rnd(0.1, 0.3) : rnd(0.5, 1.7), ph: rnd(0, 6.28), amp: rnd(3, 12), tw: rnd(0, 6.28),
+        col: pick < 0.12 ? "255,214,90" : pick < 0.3 ? "200,245,255" : "110,225,255" };
+    };
+    function drawMotes(t, alpha) {
+      const want = Math.round(Math.max(40, Math.min(110, W * H / 11000)));
+      const first = motes.length === 0;   // 처음엔 화면 전체에 흩뿌려 시작
+      while (motes.length < want) motes.push(newMote(first));
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      /* 마우스 가까이의 입자 중 가장 가까운 4개까지만 살짝 끌려오고, 마우스·서로와 선으로 이어짐 */
+      const R = Math.min(170, Math.max(120, W / 9));
+      let near = [];
+      for (const m of motes) {
+        if (m.big) continue;
+        const y = m.y + Math.sin(t / 900 + m.ph) * m.amp, d = Math.hypot(mouse.x - m.x, mouse.y - y);
+        if (d < R && d > 30) near.push([m, y, d]);
+      }
+      near = near.sort((p, q) => p[2] - q[2]).slice(0, 4).map(([m, y, d]) => {
+        const f = (1 - d / R) * 0.012;   // 살짝만 끌림 (흐름은 그대로)
+        m.x += (mouse.x - m.x) * f; m.y += (mouse.y - y) * f;
+        return [m.x, y, d];
+      });
+      ctx.lineWidth = 1;
+      for (let i = 0; i < near.length; i++) {
+        const [x1, y1, d1] = near[i];
+        ctx.strokeStyle = `rgba(160,235,255,${0.55 * alpha * (1 - d1 / R)})`;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        for (let j = i + 1; j < near.length; j++) {
+          const [x2, y2] = near[j], dd = Math.hypot(x1 - x2, y1 - y2);
+          if (dd < R * 0.6) { ctx.strokeStyle = `rgba(90,210,255,${0.4 * alpha * (1 - dd / (R * 0.6))})`; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+        }
+      }
+      for (let i = motes.length - 1; i >= 0; i--) {
+        const m = motes[i];
+        m.x += m.v;
+        let y = m.y + Math.sin(t / 900 + m.ph) * m.amp;
+        if (m.x > W + 40) { motes[i] = newMote(false); continue; }
+        const a = alpha * (m.big ? 0.12 : 0.6 + 0.4 * Math.sin(t / 380 + m.tw));
+        if (m.big) {
+          const g = ctx.createRadialGradient(m.x, y, 0, m.x, y, m.r);
+          g.addColorStop(0, `rgba(${m.col},${a})`); g.addColorStop(1, `rgba(${m.col},0)`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, 6.283); ctx.fill();
+          continue;
+        }
+        const len = 40 * m.v, tail = ctx.createLinearGradient(m.x - len, y, m.x, y);
+        tail.addColorStop(0, `rgba(${m.col},0)`); tail.addColorStop(1, `rgba(${m.col},${0.5 * a})`);
+        ctx.strokeStyle = tail; ctx.lineWidth = m.r; ctx.beginPath(); ctx.moveTo(m.x - len, y); ctx.lineTo(m.x, y); ctx.stroke();
+        ctx.shadowColor = `rgba(${m.col},${a})`; ctx.shadowBlur = 10;
+        ctx.fillStyle = `rgba(${m.col},${a})`; ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, 6.283); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = host.clientWidth; H = host.clientHeight;
+      W = host.clientWidth; H = host.clientHeight; box = null; motes = [];
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.max(26, Math.min(90, Math.round(W * H / 15000)));
@@ -306,6 +549,9 @@
     }
     function frame(t) {
       ctx.clearRect(0, 0, W, H);
+      const on = !!cellSlide && cellSlide.classList.contains("active");
+      mix += ((on ? 1 : 0) - mix) * 0.04;   // 첫 슬라이드면 격자·이온 → 원소 입자로 서서히 바뀜
+      ctx.globalAlpha = 1 - mix;
       const link = Math.min(170, Math.max(110, W / 8));
       for (const p of nodes) {
         p.x += p.vx; p.y += p.vy;
@@ -336,6 +582,8 @@
         ctx.fillStyle = `rgba(${c},1)`; ctx.beginPath(); ctx.arc(q.x, y, q.r, 0, 6.283); ctx.fill();
         ctx.shadowBlur = 0;
       }
+      ctx.globalAlpha = 1;
+      if (cellSlide) { if (mix > 0.01) { drawVehicles(t, mix); drawMotes(t, mix); } drawCells(t, on); }
       if (running) raf = requestAnimationFrame(frame);
     }
     const start = () => { if (!running && !reduced) { running = true; raf = requestAnimationFrame(frame); } };
@@ -343,8 +591,19 @@
     resize();
     if (reduced) frame(0); else start();                       // 움직임 줄이기 설정이면 멈춘 그림 한 장만
     addEventListener("resize", () => { resize(); if (reduced) frame(0); });
-    host.addEventListener("mousemove", (e) => { const r = host.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    host.addEventListener("mousemove", (e) => {
+      const r = host.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+      if (cellSlide && cellSlide.classList.contains("active")) for (const c of CELLS) if (inCell(cellRect(c))) touch(c, performance.now());   // 지나간 칸은 화면이 느려도 놓치지 않게 바로 표시
+    });
     host.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
+    const onTouch = (e) => {   // 모바일: 손가락으로 쓸어도 칸이 켜지고 원소가 따라붙음
+      const p = e.touches[0]; if (!p) return;
+      const r = host.getBoundingClientRect(); mouse.x = p.clientX - r.left; mouse.y = p.clientY - r.top;
+      if (cellSlide && cellSlide.classList.contains("active")) for (const c of CELLS) if (inCell(cellRect(c))) touch(c, performance.now());
+    };
+    host.addEventListener("touchstart", onTouch, { passive: true });
+    host.addEventListener("touchmove", onTouch, { passive: true });
+    host.addEventListener("touchend", () => { mouse.x = mouse.y = -9999; });
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
     if ("IntersectionObserver" in window) new IntersectionObserver((es) => (es[0].isIntersecting ? start() : stop())).observe(host);   // 화면 밖이면 쉬기
   }

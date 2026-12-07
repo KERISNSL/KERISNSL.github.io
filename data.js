@@ -27,23 +27,11 @@ const SITE = {
       tag: "KERI 한국전기연구원",
       title: "Sulfur and\nSolid Laboratory",          // \n 은 줄바꿈
       text: "한국전기연구원 전고체 · 리튬황전지 연구실",
-      image: "",                       // 예: "images/banner-lab.jpg"
+      image: "images/hero-battery.jpg",   // 예: "images/banner-lab.jpg"
+      cells: true,                     // 배터리 5칸에 마우스를 대면 칸이 켜지는 효과 (hero-battery.jpg 전용, 다른 그림이면 지우세요)
       link: "research.html", linkText: "연구 분야 보기",
     },
-    {
-      tag: "Advanced Science · 2025",
-      title: "1,000 mAh급\n유연 리튬황전지 구현",
-      text: "산소 작용기를 결합한 단일벽 탄소나노튜브로 리튬폴리설파이드 용출을 억제했습니다.",
-      image: "",
-      link: "news.html", linkText: "소식 보기",
-    },
-    {
-      tag: "Energy Storage Materials · 2024",
-      title: "고체전해질 습식 합성,\n이온 전도도 2배",
-      text: "분쇄 공정 없이 입도를 제어해 4.98 mS/cm의 황화물계 고체전해질을 합성했습니다.",
-      image: "",
-      link: "publications.html", linkText: "실적 보기",
-    },
+    // 슬라이드를 더 넣으려면 위 { ... } 묶음을 복사해 붙이세요. 1장뿐이면 화살표·점은 자동으로 숨겨집니다.
   ],
 
   /* ---------- 논문 저자 밑줄 (연구실 학생 · 졸업생) ----------

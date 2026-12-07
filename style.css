@@ -335,9 +335,22 @@ body[data-page="news"] .news-list.full .news-item { padding-left: 4px; padding-r
 
 /* ---------- 배너 애니메이션 ---------- */
 .hero { background: radial-gradient(circle at 75% 45%, #0a2f4a 0%, #041423 45%, #010509 100%); }
-.hero-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.hero-slides { position: absolute; inset: 0; z-index: 1; }
+.hero-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }   /* 배경 그림 위, 글자 아래 */
+.hero-slides { position: absolute; inset: 0; }
+.hero-body { z-index: 2; }
+.hero-slide.has-cells .hero-bg { inset: 9% 2% 9% 34%; transform: none; transition: none; background-position: 85% center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 80%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 22%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 80%, transparent); mask-composite: intersect; }   /* 배터리 그림 크기·위치: inset(위 오른쪽 아래 왼쪽) 값을 키우면 작아짐. 바꿔도 main.js 칸 위치는 자동으로 따라감 */
+.hero-slide.has-cells .hero-bg::after { display: none; }
 .hero-ctrl { z-index: 3; }
+.hero-ctrl[hidden] { display: none; }
+.hero:has(.has-cells) { height: min(100vh, 700px); }   /* PC: 배터리 배너는 아래 여백을 조금 줄임 (기본 780px) */
+@media (max-width: 700px) {   /* 모바일: 글자는 위, 배터리는 아래(5칸이 다 보이게), 배너 높이는 내용에 맞춤 */
+  .hero:has(.has-cells) { height: 660px; min-height: 0; }
+  .hero-slide.has-cells { align-items: flex-start; }
+  .hero-slide.has-cells .hero-body { padding: 104px 20px 0; }
+  .hero-slide.has-cells .hero-bg { inset: 290px 0 0 0; background-position: 84% center;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 88%, transparent); }
+}
 .hero-slide.empty .hero-bg { background-image: radial-gradient(circle at 78% 45%, rgba(47,211,255,.16), transparent 40%); background-size: auto; }
 .hero-slide.empty .hero-bg::after { background: linear-gradient(90deg, rgba(1,5,9,.72) 0%, rgba(1,5,9,.25) 55%, transparent 100%); }
 .hero-battery { opacity: .55; animation: batteryPulse 4s ease-in-out infinite; }
