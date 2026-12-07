@@ -302,7 +302,7 @@
     const IMG = { w: 2688, h: 1520 }, FLOOR = 1062;   // FLOOR: 그림 속 바닥(배터리 아래 반사 시작) 높이
     const CELLS = [[1345, 773, 1487, 972], [1522, 729, 1664, 973], [1699, 690, 1840, 972], [1876, 652, 2018, 974], [2054, 618, 2205, 973]]
       .map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1, state: "off", t0: 0, dur: 0, inten: 0, burst: 0, touched: -1e9 }));
-    let bolts = [], sparks = [], flash = 0, allLit = false, mix = 0, motes = [];
+    let bolts = [], sparks = [], flash = 0, allLit = false, mix = cellSlide && cellSlide.classList.contains("active") ? 1 : 0, motes = [];   // 첫 화면부터 바로 원소 입자 (격자가 잠깐 보이지 않게)
     /* 5칸이 다 켜지면 파란 KERI 네온이 지지직 들어옴 (images/keri-neon.png 모양). 배터리 앞에 크게 */
     const neon = { img: new Image(), tint: null, state: "off", t0: 0, level: 0 };
     neon.img.onload = () => {   // 흰 로고를 파란색으로 칠한 사본을 미리 만들어 둠
