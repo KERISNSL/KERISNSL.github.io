@@ -309,6 +309,11 @@
       const c = document.createElement("canvas"); c.width = neon.img.width; c.height = neon.img.height;
       const x = c.getContext("2d"); x.drawImage(neon.img, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#8fc8ff"; x.fillRect(0, 0, c.width, c.height);
       neon.tint = c;
+      const P = 120, g = document.createElement("canvas"); g.width = c.width + P * 2; g.height = c.height + P * 2;   // 번짐을 한 번만 미리 그려 둠 (매 프레임 블러는 무거움)
+      const gx = g.getContext("2d");
+      gx.shadowColor = "rgba(40,120,255,1)"; gx.shadowBlur = 90; gx.globalAlpha = 0.5; gx.drawImage(c, P, P);   // 넓은 파란 번짐
+      gx.shadowBlur = 18; gx.globalAlpha = 0.45; gx.drawImage(c, P, P);                                          // 네온 유리관
+      neon.glow = g; neon.pad = P;
     };
     if (cellSlide) neon.img.src = "images/keri-neon.png";
     function drawNeon(now) {
@@ -326,8 +331,8 @@
       const w = Math.min(W * 0.86, (b.x + b.w - a.x) * 1.15), h = w * ratio;
       const x = (a.x + b.x + b.w) / 2 - w / 2, y = (Math.min(a.y, b.y) + a.y + a.h) / 2 - h / 2;
       ctx.save(); ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = 0.5 * neon.level; ctx.shadowColor = "rgba(40,120,255,1)"; ctx.shadowBlur = 40; ctx.drawImage(neon.tint, x, y, w, h);   // 넓은 파란 번짐
-      ctx.globalAlpha = 0.45 * neon.level; ctx.shadowBlur = 8; ctx.drawImage(neon.tint, x, y, w, h);                                              // 네온 유리관
+      const k = w / neon.tint.width, pp = neon.pad * k;
+      ctx.globalAlpha = neon.level; ctx.drawImage(neon.glow, x - pp, y - pp, w + pp * 2, h + pp * 2);   // 미리 그려 둔 번짐 + 유리관
       /* 바닥에 비친 네온: 바닥선 아래로 뒤집어 그리고, 아래로 갈수록 흐려지며 살짝 일렁임 */
       const fy = toScreen(0, FLOOR).y, gap = Math.max(0, fy - (y + h)), sh = neon.tint.height, step = 3, now2 = performance.now();
       ctx.shadowBlur = 0;
@@ -346,12 +351,12 @@
       if (!bgEl) return;
       const hr = host.getBoundingClientRect(), br = bgEl.getBoundingClientRect(), st = getComputedStyle(bgEl);
       const pct = (v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5);
-      box = { x: br.left - hr.left, y: br.top - hr.top, w: br.width, h: br.height, px: pct(st.backgroundPositionX), py: pct(st.backgroundPositionY) };
+      box = { x: br.left - hr.left, y: br.top - hr.top, w: br.width, h: br.height, px: pct(st.backgroundPositionX), py: pct(st.backgroundPositionY), fitH: st.backgroundSize !== "cover" };   // PC는 높이 맞춤(auto 100%), 모바일은 cover
     };
-    const toScreen = (x, y) => {   // 그림이 background-size: cover 로 깔리므로 같은 계산으로 화면 좌표를 구함
+    const toScreen = (x, y) => {   // 그림이 깔리는 방식(cover 또는 높이 맞춤)과 같은 계산으로 화면 좌표를 구함
       if (!box) measure();
       const b = box || { x: 0, y: 0, w: W, h: H, px: 0.5, py: 0.5 };
-      const s = Math.max(b.w / IMG.w, b.h / IMG.h);
+      const s = b.fitH ? b.h / IMG.h : Math.max(b.w / IMG.w, b.h / IMG.h);
       return { x: b.x + (b.w - IMG.w * s) * b.px + x * s, y: b.y + (b.h - IMG.h * s) * b.py + y * s, s };
     };
     const cellRect = (c) => { const a = toScreen(c.x0, c.y0), b = toScreen(c.x1, c.y1); return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y, s: a.s }; };
@@ -541,15 +546,15 @@
         const len = 40 * m.v, tail = ctx.createLinearGradient(m.x - len, y, m.x, y);
         tail.addColorStop(0, `rgba(${m.col},0)`); tail.addColorStop(1, `rgba(${m.col},${0.5 * a})`);
         ctx.strokeStyle = tail; ctx.lineWidth = m.r; ctx.beginPath(); ctx.moveTo(m.x - len, y); ctx.lineTo(m.x, y); ctx.stroke();
-        ctx.shadowColor = `rgba(${m.col},${a})`; ctx.shadowBlur = 10;
+        ctx.fillStyle = `rgba(${m.col},${0.18 * a})`; ctx.beginPath(); ctx.arc(m.x, y, m.r * 3.2, 0, 6.283); ctx.fill();   // 번짐 (그림자 블러 대신 가벼운 원)
         ctx.fillStyle = `rgba(${m.col},${a})`; ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, 6.283); ctx.fill();
-        ctx.shadowBlur = 0;
       }
       ctx.restore();
     }
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = host.clientWidth; H = host.clientHeight; box = null; motes = [];
+      while (dpr > 1 && W * H * dpr * dpr > 2.2e6) dpr -= 0.25;   // 큰 화면은 해상도를 조금 낮춰 버벅임 방지
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.max(26, Math.min(90, Math.round(W * H / 15000)));
@@ -561,6 +566,7 @@
       const on = !!cellSlide && cellSlide.classList.contains("active");
       mix += ((on ? 1 : 0) - mix) * 0.04;   // 첫 슬라이드면 격자·이온 → 원소 입자로 서서히 바뀜
       ctx.globalAlpha = 1 - mix;
+      if (mix < 0.99) {   // 격자·이온이 안 보일 땐 계산도 건너뜀
       const link = Math.min(170, Math.max(110, W / 8));
       for (const p of nodes) {
         p.x += p.vx; p.y += p.vy;
@@ -590,6 +596,7 @@
         ctx.shadowColor = `rgba(${c},.9)`; ctx.shadowBlur = 12;
         ctx.fillStyle = `rgba(${c},1)`; ctx.beginPath(); ctx.arc(q.x, y, q.r, 0, 6.283); ctx.fill();
         ctx.shadowBlur = 0;
+      }
       }
       ctx.globalAlpha = 1;
       if (cellSlide) { if (mix > 0.01) { drawVehicles(t, mix); drawMotes(t, mix); } drawCells(t, on); }
