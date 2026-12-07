@@ -328,6 +328,15 @@
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = 0.5 * neon.level; ctx.shadowColor = "rgba(40,120,255,1)"; ctx.shadowBlur = 40; ctx.drawImage(neon.tint, x, y, w, h);   // 넓은 파란 번짐
       ctx.globalAlpha = 0.45 * neon.level; ctx.shadowBlur = 8; ctx.drawImage(neon.tint, x, y, w, h);                                              // 네온 유리관
+      /* 바닥에 비친 네온: 바닥선 아래로 뒤집어 그리고, 아래로 갈수록 흐려지며 살짝 일렁임 */
+      const fy = toScreen(0, FLOOR).y, gap = Math.max(0, fy - (y + h)), sh = neon.tint.height, step = 3, now2 = performance.now();
+      ctx.shadowBlur = 0;
+      for (let k = 0; k < h; k += step) {
+        const f = k / h, a = 0.45 * neon.level * (1 - f) * (1 - f);
+        if (a < 0.005) break;
+        const sy = sh * (1 - (k + step) / h), wob = Math.sin(now2 / 260 + k / 7) * 2.5;
+        ctx.globalAlpha = a; ctx.drawImage(neon.tint, 0, Math.max(0, sy), neon.tint.width, sh * step / h, x + wob, fy + gap + k, w, step);
+      }
       ctx.restore();
     }
 
