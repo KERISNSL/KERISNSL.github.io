@@ -343,6 +343,14 @@ body[data-page="news"] .news-list.full .news-item { padding-left: 4px; padding-r
 .hero-ctrl { z-index: 3; }
 .hero-ctrl[hidden] { display: none; }
 .hero:has(.has-cells) { height: min(100vh, 700px); }   /* PC: 배터리 배너는 아래 여백을 조금 줄임 (기본 780px) */
+@media (min-width: 701px) {   /* PC: 그림 양옆 빈 곳을 같은 그림을 흐리게 깔아 은은한 빛으로 채움 */
+  .hero-slide.has-cells::before { content: ""; position: absolute; inset: -60px; background: url("images/hero-battery.jpg") center / cover; filter: blur(48px) saturate(1.3); opacity: .38; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 55%, #000); mask-image: linear-gradient(90deg, transparent 18%, #000 55%, #000); }
+}
+@media (min-width: 1600px) {   /* 큰·와이드 모니터: 배너를 화면 폭에 맞춰 키우고 그림을 오른쪽으로 넓게 */
+  .hero:has(.has-cells) { height: min(100vh, max(700px, 34vw)); }
+  .hero-slide.has-cells .hero-bg { top: 7%; bottom: 7%; right: max(0px, calc((100vw - var(--wrap)) / 2 - 300px)); }
+}
 @media (max-width: 700px) {   /* 모바일: 글자는 위, 배터리는 아래(5칸이 다 보이게), 배너 높이는 내용에 맞춤 */
   .hero:has(.has-cells) { height: 630px; min-height: 0; }   /* 아래 검은 여백을 줄임 */
   .hero-slide.has-cells { align-items: flex-start; }
