@@ -642,15 +642,36 @@
 
   /* 소식 목록: 첫 페이지는 3개만, 소식 페이지는 전부 (data-limit 로 조절) */
   if ($("newsList")) {
-    const limit = Number($("newsList").dataset.limit) || SITE.news.length;
-    $("newsList").innerHTML = SITE.news.slice(0, limit).map((n) => {
+    const allNews = SITE.news.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));   // 최신순
+    const limit = Number($("newsList").dataset.limit) || 0;   // 첫 페이지: 3개만
+    const NEWS_PER = 10;   // 소식 페이지: 한 페이지에 10개씩 (-1- 2 3 ...)
+    const pages = limit ? 1 : Math.max(1, Math.ceil(allNews.length / NEWS_PER));
+    const item = (n) => {
       const [y, m, d] = String(n.date).split(".");
-      return `<article class="news-item">
+      return `<article class="news-item ${n.image ? "" : "no-img"}">
         <div class="news-date"><b>${esc(d || "")}</b><span>${esc(y || "")}.${esc(m || "")}</span></div>
         <div><h3>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>` : esc(n.title)}</h3><p>${esc(n.text)}</p></div>
-        ${img(n.image, n.title, "news-thumb", "사진")}
+        ${n.image ? img(n.image, n.title, "news-thumb", "사진") : ""}
       </article>`;
-    }).join("");
+    };
+    const showNews = (pg) => {
+      const list = limit ? allNews.slice(0, limit) : allNews.slice((pg - 1) * NEWS_PER, pg * NEWS_PER);
+      $("newsList").innerHTML = list.map(item).join("");
+      const nav = $("newsPager");
+      if (!nav) return;
+      nav.hidden = pages < 2;
+      nav.innerHTML = (pg > 1 ? `<a href="#" data-pg="${pg - 1}" aria-label="이전">&lsaquo;</a>` : `<span class="off">&lsaquo;</span>`)
+        + Array.from({ length: pages }, (_, i) => i + 1 === pg ? `<b>${i + 1}</b>` : `<a href="#" data-pg="${i + 1}">${i + 1}</a>`).join("")
+        + (pg < pages ? `<a href="#" data-pg="${pg + 1}" aria-label="다음">&rsaquo;</a>` : `<span class="off">&rsaquo;</span>`);
+    };
+    if ($("newsPager")) $("newsPager").addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-pg]");
+      if (!a) return;
+      e.preventDefault();
+      showNews(+a.dataset.pg);
+      window.scrollTo({ top: $("newsList").getBoundingClientRect().top + scrollY - 120, behavior: "smooth" });
+    });
+    showNews(1);
   }
 
   /* 첫 페이지의 사진 슬라이드 */
@@ -663,6 +684,18 @@
     $("galleryDots").innerHTML = dots(Math.max(items.length, 1));
     slider([...$("gallerySlides").children], [...$("galleryDots").children], $("gallery"), 4500);
   }
+
+  /* 저널 IF 표시 (값은 publications.js 맨 아래 JOURNAL_IF 표에서 고침) */
+  const IF_MAP = {};
+  if (typeof JOURNAL_IF !== "undefined") Object.keys(JOURNAL_IF).forEach((k) => (IF_MAP[k.toLowerCase()] = JOURNAL_IF[k]));
+  const ifBadge = (p) => {
+    if (p.type !== "paper" || !p.venue) return "";
+    const key = p.venue.split(",")[0].trim().toLowerCase();
+    const v = IF_MAP[key];
+    const old = typeof JOURNAL_IF_OLD !== "undefined" && JOURNAL_IF_OLD.some((k) => k.toLowerCase() === key);
+    const yr = old ? "JCR 2025" : (typeof IF_YEAR !== "undefined" ? IF_YEAR : "JCR");
+    return v ? ` <span class="if-badge" title="Impact Factor (${esc(yr)})">IF ${Number(v).toFixed(1)}</span>` : "";
+  };
 
   /* 첫 페이지의 대표 논문 카드 */
   const pubs = (typeof PUBLICATIONS !== "undefined" ? PUBLICATIONS : []).concat(SITE.publications);   // 논문(publications.js) + 특허·학회(data.js)
@@ -783,7 +816,7 @@
           : `<span class="pub-title">${esc(p.title)}</span>`;
         html += `<div class="pub ${p.highlight ? "highlight" : ""}">
           <span class="badge ${esc(p.type)}">${TYPES[p.type] || ""}</span>
-          <div>${title}${p.authors ? `<div class="pub-meta">${authorsHtml(p)}</div>` : ""}<div class="pub-meta venue">${esc(p.venue)}</div></div>
+          <div>${title}${p.authors ? `<div class="pub-meta">${authorsHtml(p)}</div>` : ""}<div class="pub-meta venue">${esc(p.venue)}${ifBadge(p)}</div></div>
         </div>`;
       });
       $("pubList").innerHTML = html;

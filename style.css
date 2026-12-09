@@ -247,6 +247,8 @@ a.research-card { display: block; }
 .btn-line:hover { background: var(--blue); color: #fff; }
 .news-list.full .news-item { background: #fff; grid-template-columns: 96px 1fr 210px; padding: 22px 24px; }
 .news-list.full .news-thumb { width: 210px; height: 136px; }
+.news-item.no-img, .news-list.full .news-item.no-img { grid-template-columns: 96px 1fr; }   /* 사진 없는 언론 기사 */
+#newsPager[hidden] { display: none; }
 .news-thumb { object-position: center 22%; }
 .news-list.full .news-item h3 { white-space: normal; }
 .news-list.full .news-item p { -webkit-line-clamp: 3; }
@@ -541,6 +543,7 @@ body[data-page="contact"] .footer-cta { display: none; }
 .news-item h3 a:hover { color: var(--blue); text-decoration: underline; }
 .stats-note { margin: 18px 0 0; text-align: center; color: #9aa0ae; font-size: .8rem; }
 .pub-meta.venue { color: var(--blue); }
+.if-badge { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 999px; font-size: .74rem; font-weight: 700; font-style: normal; line-height: 1.5; vertical-align: 1px; white-space: nowrap; }   /* 저널 옆 IF 표시 */
 
 /* ---------- 신입생 모집 ---------- */
 .join .recruit-lead { font-size: 1.25rem; font-weight: 500; opacity: 1; margin-bottom: 18px; }

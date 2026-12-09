@@ -172,15 +172,18 @@ const SITE = {
       { title: "[지식웨비나] 전고체 배터리, 상용화 앞당길 대량 생산 기술 혁신!", source: "알파캠퍼스", url: "https://www.youtube.com/watch?v=7R1Oyamxtls" },
     ],
 
-    press: [
-      { title: "과학기술정보통신부 장관상", source: "뉴시스", url: "https://www.newsis.com/view/NISX20250424_0003152083" },
-      { title: "리튬황전지 개발 소개", source: "인더스트리뉴스", url: "https://www.industrynews.co.kr/news/articleView.html?idxno=59360" },
-      { title: "리튬황전지 개발 소개", source: "한국일보", url: "https://www.hankookilbo.com/News/Read/A2022041113510001766?did=NA" },
-      { title: "전고체전지 개발 소개", source: "연합뉴스", url: "https://www.yna.co.kr/view/AKR20200908049600052?input=1195m" },
+    press: [   /* 수상 · 대표 성과 기사만 (중요한 순서). 전체 기사 목록은 아래 news(소식)에 있습니다 */
+      { title: "[대통령 표창] 과학·정보통신의 날 과학기술진흥 유공", source: "뉴시스", url: "https://www.newsis.com/view/NISX20250424_0003152083" },
+      { title: "[수상] 에코프로 '젊은 과학자상(EYSA)' 에너지 분야", source: "브레이크뉴스", url: "https://www.breaknews.com/1169925" },
+      { title: "[선정] 전고체전지 소재 기술, 출연(연) 10대 우수 연구성과", source: "일요신문", url: "https://www.ilyo.co.kr/?ac=article_view&entry_id=440778" },
+      { title: "[장관 표창] 배터리산업인의 날 산업통상자원부 장관 표창", source: "에너지데일리", url: "https://www.energydaily.co.kr/news/articleView.html?idxno=141312" },
+      { title: "[수상] 2020 한국에너지대상", source: "에너지데일리", url: "https://www.energydaily.co.kr/news/articleView.html?idxno=114755" },
+      { title: "UST가 키운 국가대표 과학자 — 세계 상위 0.1% 석학이 가르친다", source: "충청투데이", url: "https://v.daum.net/v/20260420184804323" },
+      { title: "'꿈의 배터리' 전고체전지 대량생산 기술 개발, 비용 90% 절감 (40여 개 언론 보도)", source: "연합뉴스", url: "https://www.yna.co.kr/view/AKR20200908049600052?input=1195m" },
+      { title: "UAM 핵심 리튬황전지 최대 난제 해결, 1,000 mAh급 시제품 (30여 개 언론 보도)", source: "연합뉴스", url: "https://v.daum.net/v/20250120090015719" },
+      { title: "전고체전지용 고체전해질, 공정은 줄이고 품질은 2배로 (30여 개 언론 보도)", source: "중앙일보", url: "https://v.daum.net/v/20240318190028820" },
+      { title: "리튬황전지 연구성과 해외 소개 (미국과학진흥협회)", source: "EurekAlert!", url: "https://www.eurekalert.org/news-releases/952325" },
       { title: "박준우 박사 소개", source: "KCC 그룹지", url: "https://webzine.kccworld.co.kr/kcc/cn.do?rid=217" },
-      { title: "리튬황전지 개발 소개 (미국과학진흥협회)", source: "EurekAlert!", url: "https://www.eurekalert.org/news-releases/952325" },
-      { title: "레독스흐름전지 개발 소개", source: "중앙일보", url: "https://www.joongang.co.kr/article/25132240" },
-      { title: "특수 습식합성 및 입도 제어", source: "SBS 뉴스", url: "https://news.sbs.co.kr/news/endPage.do?news_id=N1007575769&plink=ORI&cooper=NAVER" },
     ],
   },
 
@@ -328,6 +331,25 @@ const SITE = {
     { date: "2024.03.18", title: "[연구성과] 전고체전지용 고체전해질, 공정은 줄이고 품질은 2배로", text: "분쇄 과정이 필요 없는 황화물계 고체전해질 습식 합성 공정을 개발했습니다. 이온 전도도 4.98 mS/cm. Energy Storage Materials 게재.", link: "https://www.keri.re.kr/kor/contents/open-02-02.do?schM=view&page=1&viewCount=10&id=9606", image: "images/news/2024-solid-electrolyte.jpg" },
     { date: "2023.01.09", title: "[연구성과] 전기연구원-부산대, 하이브리드형 아연-망간 레독스흐름전지 개발", text: "부산대학교와 함께 고전압 수계 아연-망간 레독스흐름전지를 개발했습니다.", link: "https://www.joongang.co.kr/article/25132240", image: "images/news/2023-redox-flow.jpg" },
     { date: "2022.04.11", title: "[연구성과] 차세대 리튬황배터리 난제 풀고 상용화 앞당겨", text: "활성탄과 인(P)으로 리튬폴리설파이드를 이중으로 잡아내 400 Wh/kg급 유연 리튬황배터리를 구현했습니다. Small 표지논문 선정.", link: "https://www.keri.re.kr/kor/contents/open-02-02.do?schM=view&page=1&viewCount=10&id=8644", image: "images/news/2022-lis-flexible.jpg" },
+
+    /* 언론 보도 (같은 소식을 여러 언론사가 낸 경우 대표 기사 하나만 적음. image 가 없으면 사진 칸 없이 나옵니다) */
+    { date: "2026.11.05", title: "[언론] 연합뉴스 「포스텍 연구팀, 리튬-황전지 수명 감소 줄이는 보호막 개발」", text: "POSTECH 이상민 교수 연구팀과 함께 리튬-황 전지의 수명을 줄이는 두 가지 문제를 한꺼번에 억제하는 음극 보호막을 개발했습니다.", link: "https://v.daum.net/v/20261105105733806", image: "images/news/press-20261105.jpg" },
+    { date: "2026.10.14", title: "[언론] 아시아경제 「국립창원대, 이차전지 분야 역량 강화 나서 … 심포지엄 및 네트워크 Day」", text: "국립창원대와 함께 한·일 이차전지 전문가 초청 심포지엄을 공동으로 진행했습니다.", link: "https://v.daum.net/v/20261014141158226", image: "images/news/press-20261014.jpg" },
+    { date: "2026.06.02", title: "[언론] 중앙일보 「한양대 임희대 교수 연구팀, 리튬-황 전지 수명 개선 기술 개발」", text: "한양대·중앙대와 공동으로 리튬-황 전지의 셔틀 현상을 억제하는 분리막 기술을 개발했습니다.", link: "https://v.daum.net/v/20260602150817850" },
+    { date: "2025.12.17", title: "[수상] 박준우 박사, 에코프로 '젊은 과학자상(EYSA)' 에너지 분야 수상", text: "국립창원대 JA-R 교원으로 활동 중인 박준우 박사가 제3회 에코프로 젊은 과학자상 에너지 분야 수상자로 선정되었습니다. (브레이크뉴스)", link: "https://www.breaknews.com/1169925", image: "images/news/press-20251217.jpg" },
+    { date: "2025.10.10", title: "[언론] 아시아경제 「부산대, 차세대 전기차용 '리튬메탈 초박막 음극' 대면적 제조 성공」", text: "부산대·부경대와 공동으로 흑연을 대체할 초박막 리튬 금속 전극의 대면적 제조 기술을 개발했습니다.", link: "https://v.daum.net/v/20251010091714688" },
+    { date: "2025.09.26", title: "[언론] 베리타스알파 「한양대–전기연 공동연구팀, 전고체 배터리 핵심 난제 해결할 새로운 코팅 전략 개발」", text: "한양대 임희대 교수팀과 함께 전고체 배터리의 양극–전해질 계면 불안정성을 해결하는 코팅 전략을 제안했습니다.", link: "https://www.veritas-a.com/news/articleView.html?idxno=574803", image: "images/news/press-20250926.jpg" },
+    { date: "2025.03.07", title: "[언론] 전기신문 「UAM 날개를 단 차세대 에너지 혁명 '리튬황전지'」", text: "도심항공교통(UAM)용 리튬황전지 연구와 상용화 과제가 소개되었습니다.", link: "https://www.electimes.com/news/articleView.html?idxno=351404", image: "images/news/press-20250307.jpg" },
+    { date: "2024.06.25", title: "[언론] 아시아경제 「부산산업과학혁신원, '부산 미래기술혁신 포럼' 개최」", text: "'뉴 스페이스 시대, 부산의 이차전지 기술혁신' 패널 토론에 참여했습니다.", link: "https://v.daum.net/v/20240625174630353", image: "images/news/press-20240625.jpg" },
+    { date: "2024.04.26", title: "[언론] PICK 「[인터뷰] AI 반도체와 전고체배터리 시대…하프늄옥사이드와 아지로다이트를 주목하라」", text: "전고체전지용 아지로다이트계 고체전해질 연구에 대한 인터뷰가 실렸습니다.", link: "https://v.daum.net/v/20240426180854980" },
+    { date: "2023.11.01", title: "[수상] 제3회 배터리산업인의 날 산업통상자원부 장관 표창", text: "국내 배터리 산업 발전에 기여한 공로로 표창을 받았습니다. (에너지데일리)", link: "https://www.energydaily.co.kr/news/articleView.html?idxno=141312", image: "images/news/press-20231101.jpg" },
+    { date: "2023.01.18", title: "[언론] 글로벌이코노믹 「잦은 전기차 화재…대안 '전고체 배터리' 갈 길 멀다」", text: "전고체 배터리 상용화 과제에 대한 박준우 박사의 설명이 실렸습니다.", link: "https://www.g-enews.com/view.php?ud=2023011814544645357bdb7041ec_1", image: "images/news/press-20230118.jpg" },
+    { date: "2022.11.16", title: "[언론] 일요신문 「한국전기연구원 전고체전지 소재 기술, 출연(연) 10대 성과 선정」", text: "황화물계 고체전해질 저비용 대량생산 기술이 출연연 10대 우수 연구성과로 선정되었습니다.", link: "https://www.ilyo.co.kr/?ac=article_view&entry_id=440778", image: "images/news/press-20221116.jpg" },
+    { date: "2022.11.15", title: "[언론] 산업일보 「전기차 주행거리 한계·화재 이슈, '고체전해질/전극 제조기술'로 해결 기여」", text: "고체전해질 및 전극 제조기술이 소개되었습니다.", link: "https://kidd.co.kr/news/230153", image: "images/news/press-20221115.jpg" },
+    { date: "2022.11.02", title: "[언론] 이데일리 「화재 걱정 없는 전고체 배터리…\"전기차엔 2030년 이후에나 활용 가능\"」", text: "전고체 배터리 기술 현황과 전망에 대한 박준우 박사의 의견이 실렸습니다.", link: "https://v.daum.net/v/20221102170847345", image: "images/news/press-20221102.jpg" },
+    { date: "2020.12.22", title: "[수상] 2020 한국에너지대상 포상", text: "에너지 분야 기여 공로로 2020 한국에너지대상 포상자로 선정되었습니다. (에너지데일리)", link: "https://www.energydaily.co.kr/news/articleView.html?idxno=114755" },
+    { date: "2020.09.15", title: "[언론] 뉴데일리 「\"더 오래, 더 안정적으로\"… K-배터리, 연구성과 탄력」", text: "국내 배터리 주요 연구성과로 고체전해질 '특수 습식합성법'이 소개되었습니다.", link: "https://biz.newdaily.co.kr/site/data/html/2020/09/15/2020091500012.html", image: "images/news/press-20200915.jpg" },
+    { date: "2020.09.08", title: "[연구성과] 꿈의 배터리 '전고체전지' 저비용 대량생산 길 열다", text: "고체전해질 재료비를 90% 이상 줄이는 '특수 습식합성법'을 개발했습니다. (연합뉴스 등 40여 개 언론 보도)", link: "https://www.yna.co.kr/view/AKR20200908049600052?input=1195m", image: "images/news/press-20200908.jpg" },
   ],
 
   /* ---------- 사진첩 (게시물) ----------

@@ -96,3 +96,62 @@ var PUBLICATIONS = [
   {"type": "paper", "year": 2011, "title": "Limiting current density in bis(trifluoromethylsulfonyl)amide-based ionic liquid for lithium batteries", "corr": [5], "authors": "Junwoo Park, Kazuki Yoshida, Naoki Tachikawa, Kaoru Dokko, Masayoshi Watanabe", "venue": "Journal of Power Sources, 196(4), 2264-2268", "link": "https://doi.org/10.1016/j.jpowsour.2010.09.067"},
   {"type": "paper", "year": 2010, "title": "Limiting Current Density in Ionic Liquid Electrolyte for Lithium Batteries", "authors": "Naoki Tachikawa, Jun-Woo Park, Kazuki Yoshida, Takashi Tamura, Kaoru Dokko, Masayoshi Watanabe", "venue": "Electrochemistry, 78(5), 349-352", "link": "https://doi.org/10.5796/electrochemistry.78.349"},
 ];
+
+/* 저널 Impact Factor — JCR 2026년 6월 발표값 (2025 IF). 각 출판사 저널 페이지에서 확인 (2026.12)
+   논문 목록에서 저널 이름 오른쪽에 "IF 8.4" 처럼 표시됩니다.
+   - 저널 이름은 위 venue 의 첫 쉼표 앞부분과 똑같이 적으세요 (대소문자는 상관없음).
+   - 매년 6월 새 IF 가 나오면 숫자만 고치세요. 여기에 없는 저널은 IF 를 표시하지 않습니다.
+   - JOURNAL_IF_OLD 에 있는 저널은 최신값을 아직 확인 못 해 전년도(JCR 2025 발표, 2024 IF) 값입니다. */
+var IF_YEAR = "JCR 2026";
+var JOURNAL_IF = {
+  "Advanced Materials": 29.1,
+  "Advanced Energy Materials": 25.5,
+  "Advanced Functional Materials": 19.9,
+  "Energy storage materials": 19.3,
+  "ACS Nano": 17.3,
+  "Advanced Science": 14.1,
+  "Composites Part B Engineering": 14.0,
+  "Chemical Engineering Journal": 12.5,
+  "Small": 11.8,
+  "Green Chemistry": 10.6,
+  "Journal of Materials Chemistry A": 9.2,
+  "Communications Materials": 9.1,
+  "NPG Asia Materials": 9.0,
+  "Journal of Power Sources": 8.4,
+  "Composites Part A Applied Science and Manufacturing": 8.2,
+  "Materials Chemistry Frontiers": 8.1,
+  "ACS Applied Materials & Interfaces": 7.9,
+  "Solar Energy": 7.9,
+  "Journal of Industrial and Engineering Chemistry": 7.1,
+  "Biomass and Bioenergy": 7.0,
+  "Applied Surface Science": 6.6,
+  "Carbon letters": 6.2,
+  "RSC Advances": 6.1,
+  "Electrochimica Acta": 5.8,
+  "Materials Advances": 5.8,
+  "ACS Applied Energy Materials": 5.5,
+  "Scientific Reports": 4.9,
+  "Nanomaterials": 4.8,
+  "Catalysts": 4.5,
+  "Chemical Communications": 4.3,
+  "Electrochemistry Communications": 4.2,
+  "Heliyon": 4.1,
+  "International Journal of Electrochemical Science": 3.9,
+  "Materials": 3.7,
+  "Journal of The Electrochemical Society": 3.5,
+  "The Journal of Physical Chemistry C": 3.4,
+  "Research on Chemical Intermediates": 3.3,
+  "The Journal of Physical Chemistry B": 3.2,
+  "Physical Chemistry Chemical Physics": 3.0,
+  "New Journal of Chemistry": 2.6,
+  "Data in Brief": 1.9,
+  "Electrochemistry": 1.7,
+  "Journal of the Korean Physical Society": 1.0,
+  /* 아래는 전년도 값 (JOURNAL_IF_OLD 참고) */
+  "Energy & environment materials": 14.1,
+  "Small Structures": 11.3,
+  "Small Methods": 9.1,
+  "Batteries & Supercaps": 4.7,
+  "Energy Technology": 3.6
+};
+var JOURNAL_IF_OLD = ["Energy & environment materials", "Small Structures", "Small Methods", "Batteries & Supercaps", "Energy Technology"];
